@@ -28,13 +28,13 @@ export default async function HrOverviewPage() {
       {canRead ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <Card>
-            <CardHeader>
+            <CardHeader band>
               <CardTitle className="text-base">Aktív dolgozók</CardTitle>
             </CardHeader>
             <CardContent className="text-3xl font-semibold">{summary.peopleCount}</CardContent>
           </Card>
           <Card>
-            <CardHeader>
+            <CardHeader band>
               <CardTitle className="text-base">Függő kérelmek</CardTitle>
             </CardHeader>
             <CardContent className="text-3xl font-semibold">
@@ -42,7 +42,7 @@ export default async function HrOverviewPage() {
             </CardContent>
           </Card>
           <Card>
-            <CardHeader>
+            <CardHeader band>
               <CardTitle className="text-base">Feladatok (7 nap)</CardTitle>
             </CardHeader>
             <CardContent className="text-3xl font-semibold">

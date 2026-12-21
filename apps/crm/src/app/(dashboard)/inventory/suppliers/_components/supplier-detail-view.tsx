@@ -1,9 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import type { SupplierContactEntry } from '@crm/lib';
-import { EntitySheet } from '@crm/ui';
+import { EntitySheet, ListBackLink } from '@crm/ui';
 
 import { EditSupplierForm } from './edit-supplier-form';
 import { DeleteSupplierButton } from './delete-supplier-button';
@@ -53,7 +52,7 @@ export function SupplierDetailView({
         </div>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm">
-            <Link href="/inventory/suppliers">Vissza a listához</Link>
+            <ListBackLink href="/inventory/suppliers">Vissza a listához</ListBackLink>
           </Button>
           {canManage && (
             <Button type="button" size="sm" onClick={() => setEditOpen(true)}>

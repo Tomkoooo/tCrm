@@ -17,10 +17,10 @@ async function step(result: Promise<{ success: boolean; message?: string }>) {
 
 export async function bulkMovementsAction(
   ids: string[],
-  step: 'confirm' | 'cancel'
+  operation: 'confirm' | 'cancel'
 ): Promise<BulkActionResult> {
   await requirePermission('logistics:write');
-  const action = step === 'confirm' ? confirmMovementAction : cancelMovementAction;
+  const action = operation === 'confirm' ? confirmMovementAction : cancelMovementAction;
   return runBulk(ids, (id) => step(action(id)));
 }
 

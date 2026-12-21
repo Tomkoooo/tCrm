@@ -181,3 +181,5 @@ export {
   type SearchMultiSelectProps,
 } from './components/search-select';
 export { useConfirm, type ConfirmOptions } from './components/confirm-dialog';
+export { Panel } from './components/panel';
+export { Section } from './components/section';

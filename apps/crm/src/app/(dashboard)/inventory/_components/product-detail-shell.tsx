@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ProductSkuLabel } from '@/components/product-sku-label';
-import { Container } from '@crm/ui';
+import { Container, ListBackLink } from '@crm/ui';
 
 import { productNameFromParts } from '@crm/lib';
 import type { ProductTableRow } from '@/lib/inventory/product-table-columns';
@@ -65,7 +65,7 @@ export function ProductDetailShell({
               </Button>
             )}
             <Button asChild variant="outline" size="sm">
-              <Link href="/inventory">Vissza</Link>
+              <ListBackLink href="/inventory">Vissza</ListBackLink>
             </Button>
           </div>
         </div>
@@ -97,7 +97,7 @@ export function ProductDetailShell({
             </Button>
           )}
           <Button asChild variant="outline" size="sm">
-            <Link href="/inventory">Vissza</Link>
+            <ListBackLink href="/inventory">Vissza</ListBackLink>
           </Button>
         </div>
       </div>

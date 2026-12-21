@@ -65,7 +65,7 @@ export default async function CategoriesPage() {
 
       {canWrite && (
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle>Új kategória</CardTitle>
           </CardHeader>
           <CardContent>
@@ -75,7 +75,7 @@ export default async function CategoriesPage() {
       )}
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle>Kategóriafa</CardTitle>
         </CardHeader>
         <CardContent>

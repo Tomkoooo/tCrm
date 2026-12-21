@@ -61,7 +61,7 @@ export default async function HrHoursPage({
       </div>
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle className="text-base">{label}</CardTitle>
         </CardHeader>
         <CardContent>

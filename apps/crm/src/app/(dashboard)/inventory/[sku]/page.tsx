@@ -153,7 +153,7 @@ export default async function ProductDetailPage({
         defaultEditing={defaultEditing}
       >
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle>Azonosítók</CardTitle>
             <CardDescription>Három külön cikkszám-típus</CardDescription>
           </CardHeader>
@@ -184,7 +184,7 @@ export default async function ProductDetailPage({
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle>Termék kapcsolatok</CardTitle>
             <CardDescription>
               A jelenlegi termék felül; lefelé az alkatrészek (ebből épül fel), alatta az
@@ -198,7 +198,7 @@ export default async function ProductDetailPage({
 
         {imageUrls.length > 0 && (
           <Card>
-            <CardHeader>
+            <CardHeader band>
               <CardTitle>Képek</CardTitle>
               <CardDescription>
                 Médiatár ({product.imageIds?.length ?? 0} csatolva
@@ -224,7 +224,7 @@ export default async function ProductDetailPage({
         )}
 
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle>Nevek és leírások</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
@@ -277,7 +277,7 @@ export default async function ProductDetailPage({
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle>Méretek és csomag</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-4">
@@ -301,7 +301,7 @@ export default async function ProductDetailPage({
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle>Árazás</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -317,7 +317,7 @@ export default async function ProductDetailPage({
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle>Készlet raktáronként</CardTitle>
             <CardDescription>Kézi + foglalt = szabad (ajánlható)</CardDescription>
           </CardHeader>
@@ -349,7 +349,7 @@ export default async function ProductDetailPage({
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle>Összeszerelés (BOM)</CardTitle>
             {bomAvail && (
               <CardDescription>
@@ -405,7 +405,7 @@ export default async function ProductDetailPage({
 
         {product.assemblyGuide && (
           <Card>
-            <CardHeader>
+            <CardHeader band>
               <CardTitle>Összeszerelési útmutató</CardTitle>
             </CardHeader>
             <CardContent>
@@ -415,7 +415,7 @@ export default async function ProductDetailPage({
         )}
 
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle>Bérlés</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -435,7 +435,7 @@ export default async function ProductDetailPage({
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle>Utolsó készletmódosítások</CardTitle>
           </CardHeader>
           <CardContent>

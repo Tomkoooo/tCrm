@@ -98,7 +98,7 @@ export default async function HrLeavePage({
       </div>
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle className="text-base">Kérelmek</CardTitle>
         </CardHeader>
         <CardContent>

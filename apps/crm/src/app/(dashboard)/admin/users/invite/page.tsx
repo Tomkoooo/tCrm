@@ -34,7 +34,7 @@ export default async function InviteUserPage() {
       </div>
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle>Meghívó</CardTitle>
           <CardDescription>
             Szerepkörök és jogosultságok a link aktiválásakor kerülnek a fiókra.

@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import mongoose from 'mongoose';
 import { notFound } from 'next/navigation';
 import { getCurrentUser, hasPermission } from '@crm/auth';
@@ -10,7 +9,16 @@ import {
   previewDemandAvailability,
 } from '@crm/logistics';
 import { formatDateTime } from '@crm/lib';
-import { Container, Button, Card, CardContent, CardHeader, CardTitle, Badge } from '@crm/ui';
+import {
+  Container,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Badge,
+  ListBackLink,
+} from '@crm/ui';
 import { JOB_STATUS_LABELS } from '../_components/job-status-labels';
 import { PickupLinesList, type PickupLineListItem } from '../_components/pickup-lines-list';
 import { EmployeesPanel } from '../_components/employees-panel';
@@ -212,7 +220,7 @@ export default async function LogisticsJobDetailPage({
           </p>
         </div>
         <Button asChild variant="outline" size="sm">
-          <Link href="/logistics/jobs">Vissza a listához</Link>
+          <ListBackLink href="/logistics/jobs">Vissza a listához</ListBackLink>
         </Button>
       </div>
 
@@ -225,7 +233,7 @@ export default async function LogisticsJobDetailPage({
       <JobActionsBar jobId={id} status={status} canEdit={canWrite} />
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle className="text-base">Csapat</CardTitle>
         </CardHeader>
         <CardContent>
@@ -251,7 +259,7 @@ export default async function LogisticsJobDetailPage({
       </Card>
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle className="text-base">Tételek</CardTitle>
         </CardHeader>
         <CardContent>
@@ -273,7 +281,7 @@ export default async function LogisticsJobDetailPage({
 
       {status === 'scheduled' && (canWrite || roles.includes('pickup')) && (
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle className="text-base">Átvétel rögzítése</CardTitle>
           </CardHeader>
           <CardContent>
@@ -301,7 +309,7 @@ export default async function LogisticsJobDetailPage({
       {status === 'picked_up' &&
         (canWrite || roles.includes('dropoff') || roles.includes('pickup')) && (
           <Card>
-            <CardHeader>
+            <CardHeader band>
               <CardTitle className="text-base">Leadás / visszaellenőrzés</CardTitle>
             </CardHeader>
             <CardContent>
@@ -328,7 +336,7 @@ export default async function LogisticsJobDetailPage({
 
       {status === 'completed' && (
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle className="text-base">Lezárva</CardTitle>
           </CardHeader>
           <CardContent className="text-sm">
@@ -350,7 +358,7 @@ export default async function LogisticsJobDetailPage({
       )}
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle className="text-base">Visszajelzések</CardTitle>
         </CardHeader>
         <CardContent>

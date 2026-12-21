@@ -1,7 +1,6 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requirePermission, requireAuth, hasPermission } from '@crm/auth';
-import { Container } from '@crm/ui';
+import { Container, ListBackLink } from '@crm/ui';
 import { Button } from '@crm/ui';
 import { Card, CardContent, CardHeader, CardTitle } from '@crm/ui';
 import { Badge } from '@crm/ui';
@@ -38,13 +37,13 @@ export default async function EditUserPage({ params }: { params: Promise<{ id: s
         <div className="flex flex-wrap gap-2">
           {canSendMail && <SendResetEmailButton userId={id} />}
           <Button asChild variant="outline" size="sm">
-            <Link href="/admin/users">Vissza a listához</Link>
+            <ListBackLink href="/admin/users">Vissza a listához</ListBackLink>
           </Button>
         </div>
       </div>
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle>Felhasználó szerkesztése</CardTitle>
         </CardHeader>
         <CardContent>

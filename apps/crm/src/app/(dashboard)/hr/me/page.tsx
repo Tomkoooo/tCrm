@@ -145,7 +145,7 @@ export default async function HrMePage({
       ) : null}
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle className="text-base">{year} szabadságkeret</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
@@ -162,7 +162,7 @@ export default async function HrMePage({
       </Card>
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle className="text-base">Következő feladatok</CardTitle>
         </CardHeader>
         <CardContent>
@@ -228,7 +228,7 @@ export default async function HrMePage({
       </Card>
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle className="text-base">Beosztásaim</CardTitle>
         </CardHeader>
         <CardContent>
@@ -258,7 +258,7 @@ export default async function HrMePage({
       </Card>
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle className="text-base">Naptáram</CardTitle>
         </CardHeader>
         <CardContent>
@@ -270,7 +270,7 @@ export default async function HrMePage({
       </Card>
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle className="text-base">Kérelmeim</CardTitle>
         </CardHeader>
         <CardContent>

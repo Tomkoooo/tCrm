@@ -81,7 +81,7 @@ export default async function DashboardPage() {
       <PwaInstallPrompt />
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle className="flex items-center gap-2 text-lg">
             <TrendingUpIcon className="h-5 w-5" />
             Első lépések
@@ -106,7 +106,7 @@ export default async function DashboardPage() {
       {quickActions.length > 0 && (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <Card>
-            <CardHeader>
+            <CardHeader band>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <ListIcon className="h-5 w-5" />
                 Gyors műveletek

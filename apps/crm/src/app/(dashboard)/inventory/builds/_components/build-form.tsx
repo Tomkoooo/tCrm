@@ -68,7 +68,7 @@ export function BuildForm({
       )}
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle>Összeszerelés (BOM)</CardTitle>
           <CardDescription>
             {isEdit
@@ -125,7 +125,7 @@ export function BuildForm({
       <ProductWarehouseFields warehouses={warehouses} initialSelected={warehouseDefaults} />
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle>Alkatrészek</CardTitle>
         </CardHeader>
         <CardContent>
@@ -134,7 +134,7 @@ export function BuildForm({
       </Card>
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle>Összeszerelési útmutató</CardTitle>
         </CardHeader>
         <CardContent>
@@ -150,7 +150,7 @@ export function BuildForm({
       </Card>
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle>Képek</CardTitle>
           <CardDescription>Médiatár — feltöltés vagy külső link</CardDescription>
         </CardHeader>

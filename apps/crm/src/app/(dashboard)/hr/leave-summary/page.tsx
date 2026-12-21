@@ -83,7 +83,7 @@ export default async function LeaveSummaryPage({
       </div>
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle className="text-base">{year}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">

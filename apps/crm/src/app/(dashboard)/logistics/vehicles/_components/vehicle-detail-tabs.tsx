@@ -1,8 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
-import { Button } from '@crm/ui';
+import { Button, ListBackLink } from '@crm/ui';
 
 export type VehicleDetailTab = 'overview' | 'documents' | 'incidents' | 'edit';
 
@@ -47,7 +46,7 @@ export function VehicleDetailTabs({
         </Button>
       ))}
       <Button asChild variant="outline" size="sm" className="ml-auto">
-        <Link href="/logistics/vehicles">Vissza a listához</Link>
+        <ListBackLink href="/logistics/vehicles">Vissza a listához</ListBackLink>
       </Button>
     </div>
   );

@@ -104,7 +104,7 @@ export default async function InventoryDashboardPage({
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle className="text-base">Alacsony készlet (≤5 szabad)</CardTitle>
           </CardHeader>
           <CardContent>
@@ -129,7 +129,7 @@ export default async function InventoryDashboardPage({
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle className="text-base">Összeszerelések — építhetőség</CardTitle>
           </CardHeader>
           <CardContent>
@@ -156,7 +156,7 @@ export default async function InventoryDashboardPage({
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle className="text-base">Beszállítók</CardTitle>
           </CardHeader>
           <CardContent>
@@ -172,7 +172,7 @@ export default async function InventoryDashboardPage({
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle className="text-base">Raktárak</CardTitle>
           </CardHeader>
           <CardContent>

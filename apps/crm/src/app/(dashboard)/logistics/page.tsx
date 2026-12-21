@@ -182,7 +182,7 @@ export default async function LogisticsPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle className="text-base">Helyszínek — legtöbb hiány</CardTitle>
           </CardHeader>
           <CardContent>
@@ -205,7 +205,7 @@ export default async function LogisticsPage() {
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle className="text-base">Sofőr / csapat — legtöbb hiány</CardTitle>
           </CardHeader>
           <CardContent>
@@ -227,7 +227,7 @@ export default async function LogisticsPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle>Legutóbbi mozgások</CardTitle>
           </CardHeader>
           <CardContent>
@@ -236,7 +236,7 @@ export default async function LogisticsPage() {
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle>Aktív foglalások</CardTitle>
           </CardHeader>
           <CardContent>

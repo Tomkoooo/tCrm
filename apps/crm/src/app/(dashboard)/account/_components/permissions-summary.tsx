@@ -30,7 +30,7 @@ export function PermissionsSummary({
   return (
     <div className="flex flex-col gap-4">
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle>Szerepkörök</CardTitle>
           <CardDescription>Hozzárendelt szerepkörök (csak olvasható)</CardDescription>
         </CardHeader>
@@ -51,7 +51,7 @@ export function PermissionsSummary({
 
       {directPermissionKeys.length > 0 && (
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle>Közvetlen jogosultságok</CardTitle>
             <CardDescription>Admin által egyénileg adott jogok</CardDescription>
           </CardHeader>
@@ -68,7 +68,7 @@ export function PermissionsSummary({
       )}
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle>Érvényes jogosultságok</CardTitle>
           <CardDescription>Szerepkörök és közvetlen jogok összesítve</CardDescription>
         </CardHeader>

@@ -1,8 +1,7 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { hasPermission, requirePermission } from '@crm/auth';
 import { connectDB, Product, StockLevel, Warehouse } from '@crm/db-core';
-import { Container } from '@crm/ui';
+import { Container, ListBackLink } from '@crm/ui';
 
 import { ProductSkuLabel } from '@/components/product-sku-label';
 import { EditWarehouseForm } from '../_components/edit-warehouse-form';
@@ -60,13 +59,13 @@ export default async function WarehouseDetailPage({ params }: { params: Promise<
           <p className="text-muted-foreground text-sm">Kulcs: {warehouse.key}</p>
         </div>
         <Button asChild variant="outline" size="sm">
-          <Link href="/admin/warehouses">Vissza a listához</Link>
+          <ListBackLink href="/admin/warehouses">Vissza a listához</ListBackLink>
         </Button>
       </div>
 
       {canManage && (
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle>Raktár szerkesztése</CardTitle>
           </CardHeader>
           <CardContent>
@@ -85,7 +84,7 @@ export default async function WarehouseDetailPage({ params }: { params: Promise<
       )}
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle>Készletszintek (top 50)</CardTitle>
         </CardHeader>
         <CardContent>

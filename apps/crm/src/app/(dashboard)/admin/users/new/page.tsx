@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { requirePermission, requireAuth } from '@crm/auth';
-import { Container } from '@crm/ui';
+import { Container, ListBackLink } from '@crm/ui';
 import { Button } from '@crm/ui';
 import { Card, CardContent, CardHeader, CardTitle } from '@crm/ui';
 import { getUsersEditorData } from '../actions';
@@ -26,13 +26,13 @@ export default async function NewUserPage() {
             <Link href="/admin/users/invite">Meghívó e-mail</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href="/admin/users">Vissza a listához</Link>
+            <ListBackLink href="/admin/users">Vissza a listához</ListBackLink>
           </Button>
         </div>
       </div>
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle>Adatok</CardTitle>
         </CardHeader>
         <CardContent>

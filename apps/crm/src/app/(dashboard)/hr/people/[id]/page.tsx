@@ -11,7 +11,16 @@ import {
   HR_READ_PERMISSION_KEYS,
 } from '@crm/hr';
 import { formatDateTime } from '@crm/lib';
-import { Container, Card, CardContent, CardHeader, CardTitle, Badge, Button } from '@crm/ui';
+import {
+  Container,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Badge,
+  Button,
+  ListBackLink,
+} from '@crm/ui';
 import { EditEmployeeForm } from '../_components/edit-employee-form';
 import { AddToCompanyForm } from '../_components/add-to-company-form';
 
@@ -71,14 +80,14 @@ export default async function HrPersonDetailPage({ params }: { params: Promise<{
             {employee.isActive ? 'Aktív' : 'Inaktív'}
           </Badge>
           <Button asChild variant="outline" size="sm">
-            <Link href="/hr/people">Vissza</Link>
+            <ListBackLink href="/hr/people">Vissza</ListBackLink>
           </Button>
         </div>
       </div>
 
       {canWrite ? (
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle className="text-base">Profil szerkesztése</CardTitle>
           </CardHeader>
           <CardContent>
@@ -104,7 +113,7 @@ export default async function HrPersonDetailPage({ params }: { params: Promise<{
 
       {(siblings.length > 0 || (canWrite && otherCompanies.length > 0)) && (
         <Card>
-          <CardHeader>
+          <CardHeader band>
             <CardTitle className="text-base">Más cégekben</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -133,7 +142,7 @@ export default async function HrPersonDetailPage({ params }: { params: Promise<{
       )}
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle className="text-base">Közelgő feladatok</CardTitle>
         </CardHeader>
         <CardContent>
@@ -155,7 +164,7 @@ export default async function HrPersonDetailPage({ params }: { params: Promise<{
       </Card>
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle className="text-base">Szabadság / betegszabadság</CardTitle>
         </CardHeader>
         <CardContent>

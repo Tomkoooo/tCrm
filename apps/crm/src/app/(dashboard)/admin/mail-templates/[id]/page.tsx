@@ -1,7 +1,6 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requirePermission } from '@crm/auth';
-import { Container } from '@crm/ui';
+import { Container, ListBackLink } from '@crm/ui';
 import { Button } from '@crm/ui';
 import { Card, CardContent, CardHeader, CardTitle } from '@crm/ui';
 import { getMailTemplateForEdit } from '../actions';
@@ -25,11 +24,11 @@ export default async function EditMailTemplatePage({
           <p className="text-muted-foreground font-mono text-sm">{template.key}</p>
         </div>
         <Button asChild variant="outline" size="sm">
-          <Link href="/admin/mail-templates">Vissza</Link>
+          <ListBackLink href="/admin/mail-templates">Vissza</ListBackLink>
         </Button>
       </div>
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle>{template.subject}</CardTitle>
         </CardHeader>
         <CardContent>

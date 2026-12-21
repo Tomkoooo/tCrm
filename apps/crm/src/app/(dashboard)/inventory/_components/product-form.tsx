@@ -60,7 +60,7 @@ export function ProductForm({
       />
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle>Képek</CardTitle>
           <CardDescription>
             Médiatárból választható feltöltött fájl vagy külső link — több kép is csatolható.

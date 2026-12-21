@@ -1,9 +1,8 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { hasPermission, requireAnyPermission } from '@crm/auth';
 import { LOGISTICS_READ_PERMISSION_KEYS } from '@crm/logistics/permissions';
 import { connectDB, Product, StockMovement, Warehouse } from '@crm/db-core';
-import { Container } from '@crm/ui';
+import { Container, ListBackLink } from '@crm/ui';
 import { Button } from '@crm/ui';
 import { Card, CardContent, CardHeader, CardTitle } from '@crm/ui';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@crm/ui';
@@ -52,14 +51,14 @@ export default async function MovementDetailPage({ params }: { params: Promise<{
           </p>
         </div>
         <Button asChild variant="outline" size="sm">
-          <Link href="/logistics/movements">Vissza a listához</Link>
+          <ListBackLink href="/logistics/movements">Vissza a listához</ListBackLink>
         </Button>
       </div>
 
       {canWrite && <MovementActions id={id} status={movement.status} />}
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle>Részletek</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-2 text-sm">
@@ -91,7 +90,7 @@ export default async function MovementDetailPage({ params }: { params: Promise<{
       </Card>
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle>Tételek</CardTitle>
         </CardHeader>
         <CardContent>

@@ -67,7 +67,7 @@ function OverviewTab({
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle className="text-base">Műszaki adatok</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
@@ -94,7 +94,7 @@ function OverviewTab({
       </Card>
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle className="text-base">Tulajdonos cég</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
@@ -123,7 +123,7 @@ function OverviewTab({
 
       {warnings.length > 0 && (
         <Card className="border-warning-border lg:col-span-2">
-          <CardHeader>
+          <CardHeader band>
             <CardTitle className="text-warning-soft-foreground text-base">
               Közelgő lejáratok
             </CardTitle>

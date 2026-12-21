@@ -1,6 +1,5 @@
-import Link from 'next/link';
 import { requirePermission } from '@crm/auth';
-import { Container } from '@crm/ui';
+import { Container, ListBackLink } from '@crm/ui';
 import { Button } from '@crm/ui';
 import { getInventoryWarehouseScope } from '@/lib/inventory/warehouse-scope';
 import { BuildForm } from '../_components/build-form';
@@ -19,7 +18,7 @@ export default async function NewBuildPage() {
           </p>
         </div>
         <Button asChild variant="outline" size="sm">
-          <Link href="/inventory/builds">Vissza</Link>
+          <ListBackLink href="/inventory/builds">Vissza</ListBackLink>
         </Button>
       </div>
       <BuildForm

@@ -39,7 +39,7 @@ export default async function AccountPage() {
       </div>
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle>Profil</CardTitle>
           <CardDescription>Név szerkesztése — e-mail csak admin módosíthatja</CardDescription>
         </CardHeader>
@@ -49,7 +49,7 @@ export default async function AccountPage() {
       </Card>
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle>Jelszó</CardTitle>
           <CardDescription>Jelenlegi jelszó megadásával állítható új jelszó</CardDescription>
         </CardHeader>

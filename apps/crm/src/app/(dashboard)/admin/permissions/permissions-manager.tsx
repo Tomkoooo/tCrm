@@ -178,7 +178,7 @@ export function PermissionsManager({
   return (
     <div className="flex flex-col gap-6">
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle>Baseline jogosultságok szinkronizálása</CardTitle>
           <CardDescription>
             Frissíti az összes rendszer jogkulcsot és a rendszer szerepkörök (admin, manager, …)
@@ -209,7 +209,7 @@ export function PermissionsManager({
       </Card>
 
       <Card>
-        <CardHeader>
+        <CardHeader band>
           <CardTitle>Új szerepkör</CardTitle>
           <CardDescription>Egyedi szerepkör jogosultságokkal</CardDescription>
         </CardHeader>

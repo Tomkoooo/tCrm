@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import mongoose from 'mongoose';
 import { requirePermission } from '@crm/auth';
@@ -10,7 +9,7 @@ import {
   canWriteSecretProject,
   toSecretAccessUser,
 } from '@crm/lib';
-import { Container, Button } from '@crm/ui';
+import { Container, Button, ListBackLink } from '@crm/ui';
 import { SecretItemsPanel } from '../_components/secret-items-panel';
 import { SecretAccessDialog } from '../_components/secret-access-dialog';
 import { EditSecretProjectButton } from '../_components/edit-secret-project-button';
@@ -96,7 +95,7 @@ export default async function SecretProjectDetailPage({
             />
           )}
           <Button asChild variant="outline" size="sm">
-            <Link href="/secrets">Vissza a listához</Link>
+            <ListBackLink href="/secrets">Vissza a listához</ListBackLink>
           </Button>
           {canDelete && <DeleteSecretProjectButton projectId={id} />}
         </div>
