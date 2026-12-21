@@ -1,13 +1,13 @@
 # Unit, integration, and E2E tests
 
-Last updated: 2026-08 (Phase 3 HR). Counts below drift — re-verify with `pnpm test`.
+Last updated: 2026-12 (template 1.9.0). Counts below drift — re-verify with `pnpm test`.
 
 ## CI vs local
 
 | Command | Runs in GitHub CI | What it runs |
 |---------|-------------------|--------------|
 | `pnpm test` / `pnpm test:unit` | Yes | Vitest unit tests only (`*.integration.test.ts` excluded by each package's vitest config) |
-| `pnpm test:integration` | No | MongoDB in-memory integration tests (`@crm/auth`) |
+| `pnpm test:integration` | No | MongoDB in-memory integration tests, every package, one at a time |
 | `pnpm test:e2e` | **No** | Playwright in `apps/crm` (browser + Next server) |
 | `pnpm test:all` | No | Unit + E2E |
 
@@ -57,7 +57,7 @@ pnpm test:all              # unit then E2E
 | `@crm/hr` | `overlapHours`, `rangesOverlap`, ObjectId helper |
 | `@crm/admin` / `@crm/media` / `@crm/mail` / `@crm/rbac` | as before |
 
-`@crm/auth` has `*.integration.test.ts` only (`pnpm test:integration`).
+Integration tests (`*.integration.test.ts`) also run in a local `pnpm test`; with `CI=true` they are left out. The in-memory MongoDB version is pinned in the root `package.json` (`config.mongodbMemoryServer`).
 
 ### Notable unit suites
 
@@ -77,4 +77,3 @@ pnpm test:all              # unit then E2E
 
 - Vitest coverage thresholds
 - E2E beyond login (HR people/leave, logistics jobs)
-- Integration test for RBAC baseline sync

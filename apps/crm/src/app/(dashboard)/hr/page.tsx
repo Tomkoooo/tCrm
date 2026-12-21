@@ -6,7 +6,8 @@ import {
   HR_NAV_PERMISSION_KEYS,
   HR_READ_PERMISSION_KEYS,
 } from '@crm/hr';
-import { Container, Card, CardContent, CardHeader, CardTitle, Button } from '@crm/ui';
+import { Container, Button } from '@crm/ui';
+import { KpiTile } from '@/components/kpi-tile';
 
 export default async function HrOverviewPage() {
   await requireAnyPermission([...HR_NAV_PERMISSION_KEYS]);
@@ -27,28 +28,14 @@ export default async function HrOverviewPage() {
 
       {canRead ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <Card>
-            <CardHeader band>
-              <CardTitle className="text-base">Aktív dolgozók</CardTitle>
-            </CardHeader>
-            <CardContent className="text-3xl font-semibold">{summary.peopleCount}</CardContent>
-          </Card>
-          <Card>
-            <CardHeader band>
-              <CardTitle className="text-base">Függő kérelmek</CardTitle>
-            </CardHeader>
-            <CardContent className="text-3xl font-semibold">
-              {summary.pendingLeaveCount}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader band>
-              <CardTitle className="text-base">Feladatok (7 nap)</CardTitle>
-            </CardHeader>
-            <CardContent className="text-3xl font-semibold">
-              {summary.jobsThisWeekCount}
-            </CardContent>
-          </Card>
+          <KpiTile label="Aktív dolgozók" value={summary.peopleCount} href="/hr/people" />
+          <KpiTile
+            label="Függő kérelmek"
+            value={summary.pendingLeaveCount}
+            tone={summary.pendingLeaveCount > 0 ? 'warning' : 'neutral'}
+            href="/hr/leave"
+          />
+          <KpiTile label="Feladatok (7 nap)" value={summary.jobsThisWeekCount} />
         </div>
       ) : null}
 

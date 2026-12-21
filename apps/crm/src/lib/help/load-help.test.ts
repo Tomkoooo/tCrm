@@ -68,4 +68,14 @@ describe('load-help integration', () => {
       expect.arrayContaining(['admin-jelzes-kuldes', 'admin-feladat-kategoriak'])
     );
   });
+
+  it('shows the table and export articles to everyone, under Áttekintés', () => {
+    const overview = groupHelpArticlesBySection(getHelpArticlesForUser([])).find(
+      (s) => s.name === 'Áttekintés'
+    );
+
+    expect(overview?.articles.map((a) => a.slug)).toEqual(
+      expect.arrayContaining(['tablazatok', 'exportalas-nyomtatas'])
+    );
+  });
 });

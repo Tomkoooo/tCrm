@@ -9,6 +9,7 @@ import {
   buildScopedProductFilter,
   getInventoryWarehouseScope,
 } from '@/lib/inventory/warehouse-scope';
+import { KpiTile } from '@/components/kpi-tile';
 import { WarehouseFilter } from '../_components/warehouse-filter';
 import { Card, CardContent, CardHeader, CardTitle, Button } from '@crm/ui';
 
@@ -68,38 +69,10 @@ export default async function InventoryDashboardPage({
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Aktív termékek</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{summary.productCount}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Készlet darabszám</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{summary.totalOnHandUnits}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Készletérték (HUF)</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{formatHuf(summary.valuationHuf)}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Készletérték (EUR)</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{formatEur(summary.valuationEur)}</div>
-          </CardContent>
-        </Card>
+        <KpiTile label="Aktív termékek" value={summary.productCount} href="/inventory" />
+        <KpiTile label="Készlet darabszám" value={summary.totalOnHandUnits} />
+        <KpiTile label="Készletérték (HUF)" value={formatHuf(summary.valuationHuf)} />
+        <KpiTile label="Készletérték (EUR)" value={formatEur(summary.valuationEur)} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">

@@ -51,6 +51,8 @@ A menüpontok **jogosultságtól függenek**, kivéve a **Saját feladataim** so
 
 - [Fiókod és jogosultságaid](/help/fiok)
 - [Saját feladataim](/help/sajat-feladataim)
+- [Listák és táblázatok használata](/help/tablazatok)
+- [Exportálás és nyomtatás](/help/exportalas-nyomtatas)
 - [Feladatok](/help/feladatok)
 - [Értesítési központ](/help/jelzesek)
 - [Felhasználók kezelése](/help/admin-felhasznalok)

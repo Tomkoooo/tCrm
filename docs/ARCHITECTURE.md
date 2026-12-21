@@ -2,9 +2,9 @@
 
 Single source of truth for system design, boundaries, and conventions.
 
-**Pair with:** [rules.md](./rules.md), [design.md](./design.md), [AGENT_HANDOFF.md](./AGENT_HANDOFF.md)
+**Pair with:** [CLAUDE.md](../CLAUDE.md), [PROJECT_PLAN.md](./PROJECT_PLAN.md), [DEPLOY.md](./DEPLOY.md), [rules.md](./rules.md), [design.md](./design.md), [AGENT_HANDOFF.md](./AGENT_HANDOFF.md)
 
-**This file describes the rebuilt system.** The pre-rebuild codebase was deleted and rebuilt from scratch. If you find code or docs that reference `@crm/core` or `@crm/db`, it is either dead reference material (`_legacy-core-reference/`, kept only for porting old HR/accounting logic) or stale — flag it, don't build on it.
+**This file describes the rebuilt system.** The pre-rebuild codebase was deleted and rebuilt from scratch. Today's `@crm/core` is a small new package (step vocabulary, domain events, `TaskRef`), unrelated to the old one. If you find code or docs that reference `@crm/db` or the old `@crm/core`, it is either dead reference material (`_legacy-core-reference/`, kept only for porting old HR/accounting logic) or stale — flag it, don't build on it.
 
 ---
 
@@ -39,6 +39,9 @@ flowchart LR
   packages --> mail["mail/ templated mail sender"]
   packages --> media["media/ media library service"]
   packages --> secrets["secrets/ Titoktár, signed webhooks"]
+  packages --> core["core/ steps, domain events, TaskRef"]
+  packages --> feladat["feladat/ tasks, flows, chat"]
+  packages --> jelzes["jelzes/ notifications"]
   packages --> inventory["inventory/ products, Excel import, stock"]
   packages --> logistics["logistics/ movements, jobs, vehicles"]
   packages --> hr["hr/ people, leave, schedule sync"]
@@ -58,6 +61,9 @@ flowchart LR
 | `@crm/mail` | Nodemailer wrapper, templated send, recipient resolution |
 | `@crm/media` | Media library service (upload, dedup by hash, link-based media), protected files + permission keys |
 | `@crm/secrets` | Titoktár: models, encryption, access rules, facade, access log, permission keys; name-based lookup and HMAC checks for inbound webhooks |
+| `@crm/core` | Shared step vocabulary, domain events, `TaskRef` |
+| `@crm/feladat` | Tasks, groups, forwarding, linked tasks, flows, categories, chat; own models behind a facade |
+| `@crm/jelzes` | Notifications: bell, unread count, broadcast |
 | `@crm/inventory` | Products, categories, suppliers, warehouses/stock, Excel import/export, inventory permission module |
 | `@crm/logistics` | Stock movements, reservations, event jobs (parts list → pickup/drop-off employee → check-in), vehicle fleet, logistics permission module |
 | `@crm/hr` | People directory, time off, schedule entries, monthly hours, beosztás (schedule plans + publish e-mail + ICS feeds + change requests); HR permission module |
@@ -101,6 +107,9 @@ Everything that exists in the rebuilt app today. If a doc, comment, or plan refe
 | HR | `/hr`, `/hr/companies`, `/hr/people`, `/hr/people/[id]`, `/hr/calendar`, `/hr/leave`, `/hr/leave-summary`, `/hr/leave-summary/import`, `/hr/hours`, `/hr/schedules`, `/hr/schedules/new`, `/hr/schedules/[id]`, `/hr/schedules/[id]/export.ics`, `/hr/me`, `/hr/me/schedule/[planId]` |
 | Calendar feeds | `/api/calendar/[token].ics`, `/api/calendar/plan/[planId]/[token].ics` — token-authenticated, no session (Google/iCloud/Outlook fetch without cookies) |
 | Admin | `/admin/users`, `/admin/users/new`, `/admin/users/invite`, `/admin/users/invitations`, `/admin/users/[id]`, `/admin/permissions`, `/admin/mail-templates`, `/admin/mail-templates/[id]`, `/admin/media`, `/admin/branding`, `/admin/warehouses`, `/admin/warehouses/[id]` |
+| Tasks | `/feladatok`, `/feladatok/[id]`, flows; admin task categories |
+| Notifications | `/jelzesek`, header bell, web push, opt-in e-mail |
+| Health | `/api/health` (no session, no database) |
 | PWA | Web app manifest (`/manifest.webmanifest`), service worker, install prompt on dashboard |
 
 Offers and bookkeeping are not built yet. Titoktár (`/secrets`) is restored. `_legacy-core-reference/` holds leftover pre-rebuild HR/accounting logic as historical reference only — do not port teams/shifts/leave-import.
@@ -168,7 +177,7 @@ Effective permissions = union of all role permissions + `directPermissionKeys` (
 
 ### Permission modules & the baseline sync
 
-Permission keys are declared as `PermissionModule` objects (`packages/rbac/src/types.ts`) and registered at process start via `registerPermissionModule` — see `apps/crm/src/lib/rbac-bootstrap.ts`, which currently registers `enginePermissions`, `mediaPermissions`, `inventoryPermissions`, `logisticsPermissions`, and `hrPermissions`.
+Permission keys are declared as `PermissionModule` objects (`packages/rbac/src/types.ts`) and registered at process start via `registerPermissionModule` — see `apps/crm/src/lib/rbac-bootstrap.ts`, which currently registers `enginePermissions`, `mediaPermissions`, `inventoryPermissions`, `logisticsPermissions`, `hrPermissions`, `secretsPermissions`, `feladatPermissions` and `jelzesPermissions`.
 
 > **Careful:** `upsertRole` *replaces* a role's `permissionIds` with exactly its template's keys. Adding a `roleTemplate` for a role that operators have hand-tuned (e.g. `hr`) would strip their grants — add the permission to the module and let operators assign it at `/admin/permissions` instead.
 
@@ -286,7 +295,7 @@ See [design.md](./design.md) for tokens, typography, layout shell, and component
 
 ## 12. Testing Strategy
 
-See [TESTING.md](./TESTING.md) for the current test inventory and commands. Summary: Vitest unit/integration tests co-located per package, one Playwright E2E spec (`apps/crm/e2e/auth.spec.ts`), CI runs lint/typecheck/unit tests/build only (E2E is local-only).
+See [TESTING.md](./TESTING.md) for the current test inventory and commands. Summary: Vitest unit/integration tests co-located per package (`pnpm test:integration` runs every package; MongoDB is pinned in the root `package.json`), one Playwright E2E spec (`apps/crm/e2e/auth.spec.ts`), CI runs lint/typecheck/unit tests/build only (E2E is local-only).
 
 ---
 
@@ -297,7 +306,7 @@ flowchart LR
   push[Push to main] --> ci[GitHub Actions CI]
   ci --> lint[lint]
   ci --> typecheck[typecheck]
-  ci --> test[test + verify-button-aschild]
+  ci --> test[test + guard scripts]
   ci --> build[build]
   push --> docker[docker-publish.yml]
   docker --> ghcr[GHCR image]
@@ -338,4 +347,4 @@ The original plan (offers → accounting/multi-tenant SaaS) still holds as the l
 
 ---
 
-*Last updated: 2026-10 (beosztás manager: schedule plans, magic-link sign-in, ICS calendar feeds).*
+*Last updated: 2026-12 (engine template 1.9.0).*

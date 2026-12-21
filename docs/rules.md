@@ -13,7 +13,7 @@ Single source of truth for frontend, backend, and team conventions in the rebuil
 - **Feature-based branches** — `feature/<short-description>`
 - **Shared code** — never duplicate models, components, or utils across apps
 - **Dynamic RBAC** — permissions are data-driven, declared as `PermissionModule`s and registered at boot (see ARCHITECTURE.md §6) — never a hardcoded role enum
-- **Clean boundaries** — `packages/db-core`, `packages/auth`, `packages/rbac`, `packages/admin`, `packages/mail`, `packages/media`, `packages/inventory`, `packages/logistics`, `packages/ui`, `packages/lib`
+- **Clean boundaries** — `packages/db-core`, `packages/auth`, `packages/rbac`, `packages/admin`, `packages/mail`, `packages/media`, `packages/inventory`, `packages/logistics`, `packages/ui`, `packages/lib`, plus `core`, `secrets`, `feladat`, `jelzes`, `hr`
 
 ---
 
@@ -47,7 +47,7 @@ Single source of truth for frontend, backend, and team conventions in the rebuil
 | `@crm/eslint-config` | `packages/eslint-config` |
 | `@/*` | `apps/crm/src/*` |
 
-There is no `@crm/core` or `@crm/db` in the rebuilt app — if you see either in old notes or comments, they refer to the pre-rebuild codebase (`_legacy-core-reference/`), not something to import.
+There is no `@crm/db` in the rebuilt app, and today's `@crm/core` is unrelated to the old one — old notes or comments mentioning them refer to the pre-rebuild codebase (`_legacy-core-reference/`), not something to import.
 
 ---
 
@@ -127,7 +127,7 @@ Page header block:
 1. Prefer Server Actions + `useActionState`
 2. Form layout: `flex flex-col gap-6`; fields `gap-2`
 3. Required fields: red asterisk next to Label
-4. Errors: `text-sm text-red-600` from `state.fieldErrors`
+4. Errors: `text-sm text-danger` from `state.fieldErrors`
 5. Success: `useEffect` + `router.push()` or `redirect()` from action, or `router.refresh()` for in-place updates (see the permissions sync button pattern)
 6. Do not add react-hook-form without team agreement
 

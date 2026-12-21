@@ -23,11 +23,10 @@ The audit is static (reading and searching the code). No page was opened in a br
 | `verify-button-aschild`, `verify-rsc-function-props` | pass |
 | `pnpm build` | pass |
 
-**How to run the checks on this host** (every card):
+**How to run the checks on this host** (updated by T-7):
 
 ```sh
 export PATH="$HOME/.local/node22/bin:$PATH"
-export MONGOMS_VERSION=7.0.14 TURBO_ENV_MODE=loose   # loose: turbo would otherwise drop MONGOMS_VERSION
 mv apps/crm/.env.local apps/crm/.env.local.tcon-hold  # it points at production
 tcon job -- pnpm preflight
 mv apps/crm/.env.local.tcon-hold apps/crm/.env.local  # always restore, also after a failure
@@ -36,7 +35,7 @@ mv apps/crm/.env.local.tcon-hold apps/crm/.env.local  # always restore, also aft
 `next build` loads `apps/crm/.env.local`, so keep it moved aside for `preflight` **and** for `git push`
 (the pre-push hook runs `preflight`).
 
-The repo's commitlint accepts `T-<n>: …` headers (up to 100 characters) since this card, next to conventional ones.
+The repo's commitlint accepts `T-<n>: …` headers (up to 100 characters) since T-1, next to conventional ones.
 
 ## T-3 — UI, DataTable, design tokens (chapters 06, 07, 08, 12; changelog 1.1.0, 1.2.0, 1.8.1)
 
@@ -64,12 +63,12 @@ The repo's commitlint accepts `T-<n>: …` headers (up to 100 characters) since 
 
 | # | Missing | Ch. | Reference | Size | Status |
 |---|---------|-----|-----------|------|--------|
-| 4.1 | `RolePreview` where roles are assigned (user form, invite), role summary with active member count, effective rights by module (1.2.0) | 05 §9 | `rp:apps/erp/src/app/(dashboard)/admin/users/_components/role-preview.tsx` | M || done: user form and invite form, plus member counts and `#role-<key>` anchors on the permissions page. Also fixed: saving a user dropped direct rights in closed groups, and the own / last admin account could not be saved |
-| 4.2 | `ensurePermissionsSyncedOnce` only sets a flag after the sync, so parallel first requests can both insert a new key (E11000). Share one in-flight promise, add the test (1.8.1) | 05 §4 | `sir:packages/rbac/src/bootstrap.ts`, `bootstrap.test.ts` | S || done |
-| 4.3 | **Disabled account keeps access:** `getCurrentUser` / `requireAuth` do not check `isActive`. Permissions go empty, but ownership pages (`/account`, `/hr/me`) stay reachable while the JWT lives (up to 180 days). Add `session.user.active` and `/fiok-letiltva` | 04 §4 | `rp:apps/erp/src/app/(auth)/fiok-letiltva/`, `packages/auth/src/` | M || done: also the product image route |
-| 4.4 | `getAccountData(userId)` is exported from a `'use server'` file, takes any user id and has no check. Move it out of the action file (own-record reads take no id) | 05 §6 | — | S || done: `apps/crm/src/lib/account-data.ts` |
-| 4.5 | Other helpers exported from `'use server'` files (`requireLogisticsRead/Write`, `getLogisticsActor`, `requireJobActor`, `buildScopedProductFilter`, `getEditableWarehousesForInventory`): review and move to plain server modules | 05 §5 | — | S || done: unused logistics helpers removed, `requireJobActor` no longer exported, `warehouse-scope.ts` is a plain module |
-| 4.6 | Integration test for the sync (admin gets every key, `viewer` merges) | 05 §11 | `sir:packages/rbac/src/bootstrap.test.ts` | S || done |
+| 4.1 | `RolePreview` where roles are assigned (user form, invite), role summary with active member count, effective rights by module (1.2.0) | 05 §9 | `rp:apps/erp/src/app/(dashboard)/admin/users/_components/role-preview.tsx` | M | done: user form and invite form, plus member counts and `#role-<key>` anchors on the permissions page. Also fixed: saving a user dropped direct rights in closed groups, and the own / last admin account could not be saved |
+| 4.2 | `ensurePermissionsSyncedOnce` only sets a flag after the sync, so parallel first requests can both insert a new key (E11000). Share one in-flight promise, add the test (1.8.1) | 05 §4 | `sir:packages/rbac/src/bootstrap.ts`, `bootstrap.test.ts` | S | done |
+| 4.3 | **Disabled account keeps access:** `getCurrentUser` / `requireAuth` do not check `isActive`. Permissions go empty, but ownership pages (`/account`, `/hr/me`) stay reachable while the JWT lives (up to 180 days). Add `session.user.active` and `/fiok-letiltva` | 04 §4 | `rp:apps/erp/src/app/(auth)/fiok-letiltva/`, `packages/auth/src/` | M | done: also the product image route |
+| 4.4 | `getAccountData(userId)` is exported from a `'use server'` file, takes any user id and has no check. Move it out of the action file (own-record reads take no id) | 05 §6 | — | S | done: `apps/crm/src/lib/account-data.ts` |
+| 4.5 | Other helpers exported from `'use server'` files (`requireLogisticsRead/Write`, `getLogisticsActor`, `requireJobActor`, `buildScopedProductFilter`, `getEditableWarehousesForInventory`): review and move to plain server modules | 05 §5 | — | S | done: unused logistics helpers removed, `requireJobActor` no longer exported, `warehouse-scope.ts` is a plain module |
+| 4.6 | Integration test for the sync (admin gets every key, `viewer` merges) | 05 §11 | `sir:packages/rbac/src/bootstrap.test.ts` | S | done |
 
 Conforming already: permission keys as data, `PermissionModule` registry, `admin` recomputed on sync, page and action
 gates (all dashboard pages gate themselves; `inventory/import` is only a redirect), setup wizard, invitations, password reset.
@@ -115,19 +114,19 @@ Nothing of chapter 09 exists here.
 
 | # | Missing | Ch. | Reference | Size | Status |
 |---|---------|-----|-----------|------|--------|
-| 7.1 | No `CLAUDE.md` at the repo root (rules live in `docs/rules.md` and `.cursor/rules`). Include the SearchSelect and table colour rules | 13 | `tpl:templates/CLAUDE.md` | S | |
-| 7.2 | `PROJECT_PLAN.md` with numbered decisions missing; `AGENT_HANDOFF.md` dated 2026-10-05; `ARCHITECTURE.md` to refresh after T-3–T-6 | 13 §6 | `tpl:templates/PROJECT_PLAN.md`, `AGENT_HANDOFF.md` | S | |
-| 7.3 | Module boundaries: domain models and repositories sit in `@crm/db-core` and are exported; app code imports them directly; domain packages import `media` / `mail`; no single `xApi` facade per module. Full refactor is out of proportion for this update: recommended `skipped`, record the rule for new modules | 01 §2, 02, 03 | — | L | |
-| 7.4 | `client` / `validation` / `columns` barrels per domain package (follows 7.3) | 02 §2 | — | L | |
-| 7.5 | `eslint-plugin-boundaries` (the template marks it as planned, not mandatory) | 02 §3 | — | M | |
-| 7.6 | `test:integration` runs only `@crm/auth`: add the turbo task and run every package | 12, `templates/` | `tpl:templates/root-config/turbo.json`, `package.json` | S | |
-| 7.7 | Pin the test MongoDB version so tests run on macOS 12 without the env variables above (e.g. `config.mongodbMemoryServer` in `package.json`) | 12 §7 | — | S | |
-| 7.8 | CI misses `verify-native-select` (with 3.3); build step has few dummy env values; CI file otherwise newer than the template (Node 22, newer actions): keep | 12 §4 | `tpl:templates/ci.yml` | S | |
-| 7.9 | No `/api/health`, no healthcheck in the stack | 15 §8 | `sir:apps/erp/src/app/api/health/route.ts` | S | |
-| 7.10 | Stack file reads `apps/crm/.env.local`; template expects a `docker/portainer.stack.yml` with an `environment:` block. Changing production deploy config needs care: document rather than switch | 15 §3–4 | `sir:docker/portainer.stack.yml` | S | |
-| 7.11 | `.env.example`: add new variables (VAPID, `CRON_SECRET` if used); deploy checklist and backup notes | 15 §1, §5, §7 | `tpl:docs/15-uzemeltetes-es-deploy.md` | S | |
-| 7.12 | Help: no `tablazatok.md` (table usage and colour meanings) or `exportalas-nyomtatas.md`; `load-help.test.ts` cases for new articles | 14 §4–5 | `rp:docs/user-guide/` | S | |
-| 7.13 | Dashboard elements `KpiTile`, `Panel` as shared components (with 3.1) | 08 §7 | `rp:apps/erp/src/components/` | S | |
+| 7.1 | No `CLAUDE.md` at the repo root (rules live in `docs/rules.md` and `.cursor/rules`). Include the SearchSelect and table colour rules | 13 | `tpl:templates/CLAUDE.md` | S || done: `CLAUDE.md` |
+| 7.2 | `PROJECT_PLAN.md` with numbered decisions missing; `AGENT_HANDOFF.md` dated 2026-10-05; `ARCHITECTURE.md` to refresh after T-3–T-6 | 13 §6 | `tpl:templates/PROJECT_PLAN.md`, `AGENT_HANDOFF.md` | S || done: `PROJECT_PLAN.md`, handoff, architecture, testing and rules docs refreshed |
+| 7.3 | Module boundaries: domain models and repositories sit in `@crm/db-core` and are exported; app code imports them directly; domain packages import `media` / `mail`; no single `xApi` facade per module. Full refactor is out of proportion for this update: recommended `skipped`, record the rule for new modules | 01 §2, 02, 03 | — | L || skipped: full refactor out of proportion; the rule for new modules is in `CLAUDE.md` (decision #1) |
+| 7.4 | `client` / `validation` / `columns` barrels per domain package (follows 7.3) | 02 §2 | — | L || skipped: follows 7.3 (decision #1) |
+| 7.5 | `eslint-plugin-boundaries` (the template marks it as planned, not mandatory) | 02 §3 | — | M || skipped: planned, not mandatory in the template (decision #2) |
+| 7.6 | `test:integration` runs only `@crm/auth`: add the turbo task and run every package | 12, `templates/` | `tpl:templates/root-config/turbo.json`, `package.json` | S || done: turbo task, every package; the old quoted-glob filter matched no file |
+| 7.7 | Pin the test MongoDB version so tests run on macOS 12 without the env variables above (e.g. `config.mongodbMemoryServer` in `package.json`) | 12 §7 | — | S || done: MongoDB 7.0.14 pinned in the root `package.json` |
+| 7.8 | CI misses `verify-native-select` (with 3.3); build step has few dummy env values; CI file otherwise newer than the template (Node 22, newer actions): keep | 12 §4 | `tpl:templates/ci.yml` | S || done: build env values (the guard was added by 3.3) |
+| 7.9 | No `/api/health`, no healthcheck in the stack | 15 §8 | `sir:apps/erp/src/app/api/health/route.ts` | S || done: `/api/health`, healthcheck in both tracked compose files; the real stack needs it after deploy |
+| 7.10 | Stack file reads `apps/crm/.env.local`; template expects a `docker/portainer.stack.yml` with an `environment:` block. Changing production deploy config needs care: document rather than switch | 15 §3–4 | `sir:docker/portainer.stack.yml` | S || skipped: the production stack is not changed by this update, documented in `DEPLOY.md` (decision #7) |
+| 7.11 | `.env.example`: add new variables (VAPID, `CRON_SECRET` if used); deploy checklist and backup notes | 15 §1, §5, §7 | `tpl:docs/15-uzemeltetes-es-deploy.md` | S || done: `docs/DEPLOY.md`; VAPID was already in `.env.example`, `CRON_SECRET` is not used |
+| 7.12 | Help: no `tablazatok.md` (table usage and colour meanings) or `exportalas-nyomtatas.md`; `load-help.test.ts` cases for new articles | 14 §4–5 | `rp:docs/user-guide/` | S || done: both articles and a `load-help.test.ts` case |
+| 7.13 | Dashboard elements `KpiTile`, `Panel` as shared components (with 3.1) | 08 §7 | `rp:apps/erp/src/components/` | S || done: `Panel` came with 3.1, `KpiTile` added and used on the inventory, logistics and HR dashboards |
 
 Conforming already: husky hooks (`pre-commit`, `commit-msg`, `pre-push` with the arm64 re-exec), lint-staged, commitlint,
 prettier / editorconfig / nvmrc identical to the template, unit tests with `mongodb-memory-server`, help loader with
@@ -138,3 +137,15 @@ permission filtering, tour, three-stage Dockerfile, Docker publish workflow.
 ## Order between cards
 
 T-3 → T-4 → T-5 → T-6 → T-7, as planned. T-6 depends on T-3 (tones, `SearchSelect`, row click) and T-5 (protected media).
+
+## Result (T-7)
+
+Every row above is `done` or `skipped` with its reason. Since 7.7 the tests need no
+`MONGOMS_VERSION` / `TURBO_ENV_MODE`; `apps/crm/.env.local` still has to be moved aside for
+`preflight` and `git push`.
+
+Line for the tCrm row of the template's `CONSUMERS.md`, once the branch is merged:
+
+| Project | Folder | Template version | Updated | Notes |
+|---|---|---|---|---|
+| tCrm | `~/programing/tCrm` | 1.9.0 | 2026-12-22 | Ported in T-1, T-3 to T-7 on `tcon/template-1.9.0` (until merged), baseline audited. Skipped: facade refactor of the older modules and `client`/`validation`/`columns` barrels, `eslint-plugin-boundaries`, `docker/portainer.stack.yml`, scheduled job (not needed), converting detail line tables to `DataTable`, header menu search (tCrm has none). |

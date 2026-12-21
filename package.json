@@ -6,9 +6,9 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "lint": "turbo run lint",
-    "test": "turbo run test",
-    "test:unit": "turbo run test",
-    "test:integration": "pnpm --filter @crm/auth test:integration",
+    "test": "turbo run test --concurrency=2",
+    "test:unit": "turbo run test --concurrency=2",
+    "test:integration": "turbo run test:integration --concurrency=1",
     "test:e2e": "pnpm --filter @crm/app test:e2e",
     "test:e2e:ui": "pnpm --filter @crm/app test:e2e:ui",
     "test:e2e:report": "pnpm --filter @crm/app test:e2e:report",
@@ -43,5 +43,10 @@
   },
   "dependencies": {
     "xlsx": "^0.18.5"
+  },
+  "config": {
+    "mongodbMemoryServer": {
+      "version": "7.0.14"
+    }
   }
 }

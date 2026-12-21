@@ -2,7 +2,7 @@
 
 import mongoose from 'mongoose';
 import { revalidatePath } from 'next/cache';
-import { requireAuth, requireAnyPermission, requirePermission } from '@crm/auth';
+import { requireAnyPermission, requirePermission } from '@crm/auth';
 import { LOGISTICS_READ_PERMISSION_KEYS } from '@crm/logistics/permissions';
 import { connectDB, Product, Reservation } from '@crm/db-core';
 import {

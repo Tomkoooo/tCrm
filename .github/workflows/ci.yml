@@ -44,3 +44,10 @@ jobs:
         env:
           AUTH_SECRET: ci-build-secret-minimum-32-characters-long
           MONGODB_URI: mongodb://localhost:27017
+          MONGODB_DB_NAME: tcrm
+          AUTH_URL: http://localhost:3000
+          APP_URL: http://localhost:3000
+          SECRETS_ENCRYPTION_KEY: ci-build-secrets-encryption-key-32-chars
+          SMTP_HOST: localhost
+          SMTP_PORT: '587'
+          SMTP_FROM: no-reply@build.local

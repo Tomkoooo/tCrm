@@ -1,17 +1,14 @@
 # Agent handoff — tCrm
 
-**Last updated: 2026-10-05**
+**Last updated: 2026-12-22**
 
-Canonical catch-up document for agents continuing work on this monorepo. Read this **first**, before [ARCHITECTURE.md](./ARCHITECTURE.md) — this file has current status and known issues; ARCHITECTURE.md has stable design patterns.
+Canonical catch-up document for agents continuing work on this monorepo. Read this **first** (after [CLAUDE.md](../CLAUDE.md)) — this file has current status and known issues; [ARCHITECTURE.md](./ARCHITECTURE.md) has stable design patterns, [PROJECT_PLAN.md](./PROJECT_PLAN.md) the decisions.
 
 ---
 
-## 1. What just happened — the rebuild
+## 1. What just happened — engine template 1.9.0
 
-The CRM was **rebuilt from scratch** per the architectural plan in the root [README.md](../README.md): package names changed (`@crm/db` → `@crm/db-core`, `@crm/core` split into `@crm/admin`/`@crm/rbac`/`@crm/mail`/`@crm/media`/`@crm/inventory`/`@crm/logistics`/`@crm/hr`).
-
-- **Branch:** landed on `main` from `rebuild/core-engine` (Phase 0+1, Phase 2, Phase 3 job-first HR).
-- Inventory, logistics, builds, stock count, HR (`/hr/*`), and Titoktár (`/secrets`) are live. Offers and bookkeeping are not.
+On branch `tcon/template-1.9.0`, **not merged, not deployed**: the shared UI kit (DataTable, SearchSelect, tones, theme), role preview and the disabled-account gate, `@crm/secrets`, protected media, `@crm/core` / `@crm/feladat` / `@crm/jelzes` (tasks, chat, notifications, web push), help, `/api/health`. Skipped items: [template-gap.md](./template-gap.md). Before deploying: [DEPLOY.md](./DEPLOY.md). Nothing of it was clicked through in a browser.
 
 ---
 
@@ -20,7 +17,7 @@ The CRM was **rebuilt from scratch** per the architectural plan in the root [REA
 | Item | Detail |
 |------|--------|
 | **App** | `apps/crm` (`@crm/app`) — Next.js 16 App Router |
-| **Packages** | `@crm/auth`, `@crm/db-core`, `@crm/rbac`, `@crm/admin`, `@crm/mail`, `@crm/media`, `@crm/inventory`, `@crm/logistics`, `@crm/hr`, `@crm/lib`, `@crm/ui` |
+| **Packages** | `@crm/auth`, `@crm/core`, `@crm/db-core`, `@crm/rbac`, `@crm/admin`, `@crm/mail`, `@crm/media`, `@crm/secrets`, `@crm/feladat`, `@crm/jelzes`, `@crm/inventory`, `@crm/logistics`, `@crm/hr`, `@crm/lib`, `@crm/ui` |
 | **Stack** | React 19, TypeScript strict, Tailwind v4, shadcn New York+zinc, MongoDB/Mongoose, Auth.js v5, Turborepo/pnpm |
 | **Design** | [design.md](./design.md), [rules.md](./rules.md) |
 | **Docs** | [inventory.md](./inventory.md), [logistics.md](./logistics.md), [hr.md](./hr.md) |
@@ -76,7 +73,7 @@ pnpm install
 pnpm dev
 ```
 
-**Verify:** `pnpm preflight` (or `pnpm lint && pnpm typecheck && pnpm test && pnpm build`)
+**Verify:** `pnpm preflight`; integration tests: `pnpm test:integration`. ⚠ `apps/crm/.env.local` points at production: move it aside before building and never run the app with it.
 
 ---
 
@@ -90,6 +87,8 @@ pnpm dev
 
 ## 7. Recommended near-term follow-ups
 
+- [ ] Review and merge `tcon/template-1.9.0`, then follow [DEPLOY.md](./DEPLOY.md)
+- [ ] Browser click-through of tasks, notifications, Titoktár, lists and export
 - [ ] After deploy, sync baseline permissions once and confirm admin has `admin:access` + `hr:*` + `hr:schedule:*`
 - [ ] Browser click-through of `/hr/schedules` (server logic is covered by `packages/hr/src/schedule-plans.integration.test.ts`; the React pages are typecheck/build-verified only)
 - [ ] First real publish: send to one employee before the whole crew — this is the first feature that e-mails staff directly
@@ -106,7 +105,7 @@ Turborepo/pnpm). Phase 0–2 and Phase 3 job-first HR (`@crm/hr`, `/hr/*`) are l
 Do not restore the old `/accounting` tree. Offers/bookkeeping are not built
 unless asked.
 
-Read: docs/AGENT_HANDOFF.md, docs/ARCHITECTURE.md, docs/hr.md, docs/logistics.md,
+Read: CLAUDE.md, docs/PROJECT_PLAN.md, docs/AGENT_HANDOFF.md, docs/ARCHITECTURE.md, docs/hr.md, docs/logistics.md,
 docs/inventory.md, docs/rules.md, docs/design.md, docs/TESTING.md.
 
 After new permission modules, remind operators: Admin → Szerepkörök →

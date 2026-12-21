@@ -12,6 +12,7 @@ import {
   ActiveReservationsTable,
   RecentMovementsTable,
 } from './_components/logistics-snippet-tables';
+import { KpiTile } from '@/components/kpi-tile';
 
 function formatHuf(n: number) {
   return new Intl.NumberFormat('hu-HU', {
@@ -142,42 +143,19 @@ export default async function LogisticsPage() {
       )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Aktív szállítások</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{kpi.activeJobs}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Hiány arány</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{kpi.lossRatePercent}%</div>
-            <p className="text-muted-foreground text-xs">
-              {kpi.totalLost} / {kpi.totalGathered} db (lezárt szállítások)
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Hiány értéke (HUF)</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{formatHuf(kpi.lostValueHuf)}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Tervezet mozgások</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{draftCount}</div>
-            <p className="text-muted-foreground text-xs">Mai megerősítés: {confirmedToday}</p>
-          </CardContent>
-        </Card>
+        <KpiTile label="Aktív szállítások" value={kpi.activeJobs} href="/logistics/jobs" />
+        <KpiTile
+          label="Hiány arány"
+          value={`${kpi.lossRatePercent}%`}
+          hint={`${kpi.totalLost} / ${kpi.totalGathered} db (lezárt szállítások)`}
+        />
+        <KpiTile label="Hiány értéke (HUF)" value={formatHuf(kpi.lostValueHuf)} />
+        <KpiTile
+          label="Tervezet mozgások"
+          value={draftCount}
+          hint={`Mai megerősítés: ${confirmedToday}`}
+          href="/logistics/movements"
+        />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
