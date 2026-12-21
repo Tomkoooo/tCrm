@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import { SessionProvider } from 'next-auth/react';
 import { auth } from '@crm/auth';
 import { getBranding, brandingMediaUrl } from '@crm/db-core';
+import { themeCss } from '@crm/lib/theme';
 import '@crm/ui/globals.css';
 import { ThemeProvider } from '@/components/theme-provider';
 import { BrandingProvider } from '@/components/branding-provider';
@@ -61,6 +62,13 @@ export default async function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Admin-chosen role colours (Arculat), built from validated hex values only. Without a
+            saved theme the stylesheet's own variables apply. */}
+        {branding.theme ? (
+          <style id="theme-vars" dangerouslySetInnerHTML={{ __html: themeCss(branding.theme) }} />
+        ) : null}
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} smart-min-dvh flex flex-col antialiased`}
       >

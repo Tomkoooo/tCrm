@@ -10,6 +10,8 @@ export interface IBranding extends Document {
   loginTitle: string;
   loginSubtitle: string;
   footerText: string;
+  /** Admin-chosen role colours (`#rrggbb`), see `@crm/lib/theme`; absent = stylesheet defaults. */
+  theme?: Record<string, string> | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -32,6 +34,7 @@ const BrandingSchema = new Schema<IBranding>(
       required: true,
       default: '© 2026 tCrm. Minden jog fenntartva.',
     },
+    theme: { type: Schema.Types.Mixed },
   },
   { timestamps: true }
 );

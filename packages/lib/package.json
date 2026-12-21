@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./env": "./src/env.ts",
+    "./theme": "./src/theme.ts",
     "./utils": "./src/utils/index.ts",
     "./validation": "./src/validation/index.ts"
   },

@@ -7,6 +7,7 @@ import type { BrandingSettings } from '@crm/db-core';
 import { Button, Input, Label, Textarea } from '@crm/ui';
 import { MediaSelector } from '@crm/media/components';
 import { mediaPreviewPath, type SelectedMedia } from '@crm/media/paths';
+import { ThemeEditor } from './theme-editor';
 import { updateBrandingAction, type BrandingFormState } from '../actions';
 
 function mediaFromId(id: string | undefined, label: string): SelectedMedia[] {
@@ -135,6 +136,11 @@ export function BrandingManager({ initial }: { initial: BrandingSettings }) {
           <Textarea id="footerText" name="footerText" defaultValue={initial.footerText} rows={2} />
         </div>
       </section>
+
+      <ThemeEditor
+        initial={initial.theme}
+        serverErrors={state.success === false ? state.fieldErrors : undefined}
+      />
 
       <Button type="submit" loading={pending} disabled={pending}>
         {pending ? 'Mentés…' : 'Mentés'}

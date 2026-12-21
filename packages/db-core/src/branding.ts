@@ -10,6 +10,7 @@ export type BrandingSettings = {
   loginTitle: string;
   loginSubtitle: string;
   footerText: string;
+  theme?: Record<string, string>;
 };
 
 export const DEFAULT_BRANDING: BrandingSettings = {
@@ -29,6 +30,7 @@ function toBrandingSettings(doc: {
   loginTitle: string;
   loginSubtitle: string;
   footerText: string;
+  theme?: Record<string, string> | null;
 }): BrandingSettings {
   return {
     appName: doc.appName,
@@ -39,6 +41,7 @@ function toBrandingSettings(doc: {
     loginTitle: doc.loginTitle,
     loginSubtitle: doc.loginSubtitle,
     footerText: doc.footerText,
+    theme: doc.theme ? { ...doc.theme } : undefined,
   };
 }
 
@@ -54,7 +57,9 @@ export async function getBranding(): Promise<BrandingSettings> {
 }
 
 export type UpdateBrandingInput = Partial<
-  Omit<BrandingSettings, 'faviconId' | 'logoId' | 'loginBackgroundId'> & {
+  Omit<BrandingSettings, 'faviconId' | 'logoId' | 'loginBackgroundId' | 'theme'> & {
+    /** `null` returns to the default colours. */
+    theme?: Record<string, string> | null;
     faviconId?: string | null;
     logoId?: string | null;
     loginBackgroundId?: string | null;
@@ -74,6 +79,8 @@ export async function updateBranding(data: UpdateBrandingInput): Promise<Brandin
   if (data.logoId !== undefined) update.logoId = data.logoId ?? null;
   if (data.loginBackgroundId !== undefined)
     update.loginBackgroundId = data.loginBackgroundId ?? null;
+
+  if (data.theme !== undefined) update.theme = data.theme;
 
   const doc = await Branding.findOneAndUpdate(
     {},
