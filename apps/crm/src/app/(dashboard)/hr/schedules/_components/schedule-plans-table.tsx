@@ -1,5 +1,6 @@
 'use client';
 
+import { SCHEDULE_PLAN_STATUS_TONES } from '@/lib/table/tones';
 import { DataTable } from '@crm/ui';
 import type { ColumnDef, DataTableQuery } from '@crm/ui';
 
@@ -26,6 +27,7 @@ const COLUMNS: Array<ColumnDef<SchedulePlanRow>> = [
       { value: 'Piszkozat', label: 'Piszkozat' },
       { value: 'Kiküldve', label: 'Kiküldve' },
     ],
+    badgeTones: SCHEDULE_PLAN_STATUS_TONES,
   },
   { key: 'employees', label: 'Dolgozók', type: 'number', align: 'right' },
   { key: 'publishedAt', label: 'Kiküldve', type: 'string' },

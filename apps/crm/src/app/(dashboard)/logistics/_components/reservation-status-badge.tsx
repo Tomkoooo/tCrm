@@ -1,22 +1,11 @@
 import { Badge } from '@crm/ui';
 import type { ReservationStatus } from '@crm/db-core';
-
-const LABELS: Record<ReservationStatus, string> = {
-  active: 'Aktív',
-  released: 'Feloldva',
-  fulfilled: 'Teljesítve',
-  cancelled: 'Törölve',
-};
+import { RESERVATION_STATUS_LABELS, RESERVATION_STATUS_TONES } from '@/lib/table/tones';
 
 export function ReservationStatusBadge({ status }: { status: ReservationStatus }) {
-  const variant =
-    status === 'active'
-      ? 'default'
-      : status === 'fulfilled'
-        ? 'secondary'
-        : status === 'cancelled'
-          ? 'destructive'
-          : 'outline';
-
-  return <Badge variant={variant}>{LABELS[status]}</Badge>;
+  return (
+    <Badge variant={RESERVATION_STATUS_TONES[status] ?? 'neutral'}>
+      {RESERVATION_STATUS_LABELS[status] ?? status}
+    </Badge>
+  );
 }

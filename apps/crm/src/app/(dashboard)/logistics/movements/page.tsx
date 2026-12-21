@@ -1,5 +1,11 @@
+import {
+  MOVEMENT_STATUS_LABELS,
+  MOVEMENT_STATUS_TONES,
+  MOVEMENT_TYPE_LABELS,
+  enumValues,
+} from '@/lib/table/tones';
 import Link from 'next/link';
-import { requireAnyPermission } from '@crm/auth';
+import { hasPermission, requireAnyPermission } from '@crm/auth';
 import { LOGISTICS_READ_PERMISSION_KEYS } from '@crm/logistics/permissions';
 import { connectDB, StockMovement } from '@crm/db-core';
 import { Container, parseDataTableQuery, buildDataTableMongoQuery } from '@crm/ui';
@@ -25,8 +31,23 @@ export default async function MovementsPage({
       filterable: true,
       searchable: true,
     },
-    { key: 'type', label: 'Típus', type: 'string', sortable: true, filterable: true },
-    { key: 'status', label: 'Státusz', type: 'string', sortable: true, filterable: true },
+    {
+      key: 'type',
+      label: 'Típus',
+      type: 'enum',
+      sortable: true,
+      filterable: true,
+      enumValues: enumValues(MOVEMENT_TYPE_LABELS),
+    },
+    {
+      key: 'status',
+      label: 'Státusz',
+      type: 'enum',
+      sortable: true,
+      filterable: true,
+      enumValues: enumValues(MOVEMENT_STATUS_LABELS),
+      badgeTones: MOVEMENT_STATUS_TONES,
+    },
     { key: 'lineCount', label: 'Sorok', type: 'number', sortable: true },
     { key: 'createdAt', label: 'Létrehozva', type: 'date', sortable: true },
   ];
@@ -84,7 +105,13 @@ export default async function MovementsPage({
         </div>
       </div>
 
-      <MovementsTable data={data} columns={columns} query={query} total={total} />
+      <MovementsTable
+        data={data}
+        columns={columns}
+        query={query}
+        total={total}
+        canWrite={await hasPermission('logistics:write')}
+      />
     </Container>
   );
 }

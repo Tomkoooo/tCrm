@@ -1,3 +1,4 @@
+import { YES_NO_TONES, YES_NO_VALUES } from '@/lib/table/tones';
 import Link from 'next/link';
 import { hasPermission, requireAnyPermission } from '@crm/auth';
 import { connectDB, Employee, Company } from '@crm/db-core';
@@ -47,12 +48,33 @@ export default async function HrPeoplePage({
     {
       key: 'scheduleMode',
       label: 'Mód',
-      type: 'string',
+      type: 'enum',
+      enumValues: [
+        { value: 'logistics', label: 'Logisztika' },
+        { value: 'roster', label: 'Roster' },
+      ],
+      badgeTones: { logistics: 'neutral', roster: 'neutral' },
       sortable: true,
       filterable: true,
     },
-    { key: 'isActive', label: 'Aktív', type: 'boolean', sortable: true, filterable: true },
-    { key: 'hasLogin', label: 'CRM fiók', type: 'boolean', sortable: false, filterable: true },
+    {
+      key: 'isActive',
+      label: 'Aktív',
+      type: 'boolean',
+      sortable: true,
+      filterable: true,
+      badgeTones: YES_NO_TONES,
+      enumValues: YES_NO_VALUES,
+    },
+    {
+      key: 'hasLogin',
+      label: 'CRM fiók',
+      type: 'boolean',
+      sortable: false,
+      filterable: true,
+      badgeTones: YES_NO_TONES,
+      enumValues: YES_NO_VALUES,
+    },
   ];
 
   const { filter, sort, skip, limit } = buildDataTableMongoQuery(query, columns);

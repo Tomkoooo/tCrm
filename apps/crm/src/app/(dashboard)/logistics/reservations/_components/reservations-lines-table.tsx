@@ -1,5 +1,7 @@
 'use client';
 
+import { bulkReservationsAction } from '../../bulk-actions';
+import { RESERVATION_STATUS_LABELS, enumValues } from '@/lib/table/tones';
 import { ProductSkuLabel } from '@/components/product-sku-label';
 import { DataTable } from '@crm/ui';
 import type { ColumnDef, DataTableQuery } from '@crm/ui';
@@ -17,7 +19,13 @@ export type ReservationLineRow = {
 
 const defaultQuery: DataTableQuery = { page: 1, pageSize: 25, sort: 'sourceRef' };
 
-export function ReservationsLinesTable({ data }: { data: ReservationLineRow[] }) {
+export function ReservationsLinesTable({
+  data,
+  canWrite,
+}: {
+  data: ReservationLineRow[];
+  canWrite: boolean;
+}) {
   const columns: Array<ColumnDef<ReservationLineRow>> = [
     {
       key: 'sourceRef',
@@ -40,8 +48,10 @@ export function ReservationsLinesTable({ data }: { data: ReservationLineRow[] })
     {
       key: 'status',
       label: 'Státusz',
-      type: 'string',
+      type: 'enum',
       sortable: true,
+      filterable: true,
+      enumValues: enumValues(RESERVATION_STATUS_LABELS),
       render: (_, row) => (
         <ReservationStatusBadge status={row.status as 'active' | 'fulfilled' | 'cancelled'} />
       ),
@@ -50,6 +60,25 @@ export function ReservationsLinesTable({ data }: { data: ReservationLineRow[] })
 
   return (
     <DataTable<ReservationLineRow>
+      getRowKey={(row) => row.id}
+      bulkActions={
+        canWrite
+          ? [
+              {
+                key: 'fulfilled',
+                label: 'Teljesítés',
+                confirm: '{n} foglalás teljesítése?',
+                run: (ids) => bulkReservationsAction(ids, 'fulfilled'),
+              },
+              {
+                key: 'cancelled',
+                label: 'Törlés',
+                confirm: '{n} foglalás törlése?',
+                run: (ids) => bulkReservationsAction(ids, 'cancelled'),
+              },
+            ]
+          : undefined
+      }
       mode="client"
       tableId="logistics-reservations-lines"
       data={data}

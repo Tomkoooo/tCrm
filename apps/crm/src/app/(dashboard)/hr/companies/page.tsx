@@ -1,3 +1,4 @@
+import { YES_NO_TONES, YES_NO_VALUES } from '@/lib/table/tones';
 import { requirePermission } from '@crm/auth';
 import { connectDB, Company } from '@crm/db-core';
 import { ensureDefaultCompany } from '@crm/hr';
@@ -32,7 +33,15 @@ export default async function HrCompaniesPage({
       filterable: true,
       searchable: true,
     },
-    { key: 'isActive', label: 'Aktív', type: 'boolean', sortable: true, filterable: true },
+    {
+      key: 'isActive',
+      label: 'Aktív',
+      type: 'boolean',
+      sortable: true,
+      filterable: true,
+      badgeTones: YES_NO_TONES,
+      enumValues: YES_NO_VALUES,
+    },
   ];
   const { filter, sort, skip, limit } = buildDataTableMongoQuery(query, columns);
   const [items, total] = await Promise.all([

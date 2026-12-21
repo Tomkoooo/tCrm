@@ -1,3 +1,4 @@
+import { YES_NO_TONES, YES_NO_VALUES } from '@/lib/table/tones';
 import Link from 'next/link';
 import { hasPermission, requirePermission } from '@crm/auth';
 import { connectDB, User } from '@crm/db-core';
@@ -34,7 +35,15 @@ export default async function UsersPage({
       filterable: true,
       searchable: true,
     },
-    { key: 'isActive', label: 'Aktív', type: 'boolean', sortable: true, filterable: true },
+    {
+      key: 'isActive',
+      label: 'Aktív',
+      type: 'boolean',
+      sortable: true,
+      filterable: true,
+      badgeTones: YES_NO_TONES,
+      enumValues: YES_NO_VALUES,
+    },
     {
       key: 'roleNames',
       label: 'Szerepkörök',

@@ -1,3 +1,4 @@
+import { YES_NO_TONES, YES_NO_VALUES } from '@/lib/table/tones';
 import { hasPermission, requireAnyPermission } from '@crm/auth';
 import { LOGISTICS_VEHICLES_READ_PERMISSION_KEYS } from '@crm/logistics/permissions';
 import { connectDB, Vehicle } from '@crm/db-core';
@@ -35,7 +36,17 @@ export default async function LogisticsVehiclesPage({
     },
     { key: 'maxWeightKg', label: 'Max. súly (kg)', type: 'number', sortable: true },
     { key: 'maxVolumeM3', label: 'Max. térfogat (m³)', type: 'number', sortable: true },
-    { key: 'isActive', label: 'Aktív', type: 'boolean', sortable: true, filterable: true },
+    { key: 'registrationDueDate', label: 'Műszaki lejár', type: 'date', sortable: true },
+    { key: 'insuranceDueDate', label: 'Biztosítás lejár', type: 'date', sortable: true },
+    {
+      key: 'isActive',
+      label: 'Aktív',
+      type: 'boolean',
+      sortable: true,
+      filterable: true,
+      badgeTones: YES_NO_TONES,
+      enumValues: YES_NO_VALUES,
+    },
   ];
 
   const { filter, sort, skip, limit } = buildDataTableMongoQuery(query, columns);
@@ -52,6 +63,8 @@ export default async function LogisticsVehiclesPage({
     maxWeightKg: v.maxWeightKg,
     maxVolumeM3: v.maxVolumeM3,
     isActive: Boolean(v.isActive),
+    registrationDueDate: v.registrationDueDate,
+    insuranceDueDate: v.insuranceDueDate,
   }));
 
   return (

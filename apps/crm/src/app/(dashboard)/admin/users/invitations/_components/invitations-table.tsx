@@ -1,5 +1,7 @@
 'use client';
 
+import { INVITATION_STATUS_LABELS, INVITATION_STATUS_TONES, enumValues } from '@/lib/table/tones';
+import { invitationIssues } from '@/lib/table/row-issues';
 import { useState } from 'react';
 import { CopyIcon } from 'lucide-react';
 import { toast } from 'sonner';
@@ -17,12 +19,6 @@ export type InvitationRow = {
   roleNames: string;
   createdAt: Date;
   expiresAt: Date;
-};
-
-const STATUS_LABELS: Record<InvitationRow['status'], string> = {
-  pending: 'Függőben',
-  used: 'Felhasználva',
-  expired: 'Lejárt',
 };
 
 function InviteLinkCell({ link }: { link: string }) {
@@ -85,12 +81,8 @@ export function InvitationsTable({ data }: { data: InvitationRow[] }) {
       type: 'enum',
       sortable: true,
       filterable: true,
-      enumValues: [
-        { value: 'pending', label: STATUS_LABELS.pending },
-        { value: 'used', label: STATUS_LABELS.used },
-        { value: 'expired', label: STATUS_LABELS.expired },
-      ],
-      render: (_value, row) => STATUS_LABELS[row.status],
+      enumValues: enumValues(INVITATION_STATUS_LABELS),
+      badgeTones: INVITATION_STATUS_TONES,
     },
     {
       key: 'inviteLink',
@@ -138,6 +130,7 @@ export function InvitationsTable({ data }: { data: InvitationRow[] }) {
       query={defaultQuery}
       total={data.length}
       basePath="/admin/users/invitations"
+      rowIssues={(row) => invitationIssues(row)}
       emptyMessage="Még nincs kiküldött meghívó."
     />
   );

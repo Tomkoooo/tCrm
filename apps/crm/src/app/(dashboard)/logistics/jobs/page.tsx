@@ -96,7 +96,7 @@ export default async function LogisticsJobsPage({
         )}
       </div>
 
-      <JobsTable data={data} query={query} total={total} />
+      <JobsTable data={data} query={query} total={total} canWrite={canWrite} />
     </Container>
   );
 }

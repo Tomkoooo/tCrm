@@ -26,7 +26,7 @@ export function ReservationsPageClient({
           </Button>
         </div>
       )}
-      <ReservationsLinesTable data={lines} />
+      <ReservationsLinesTable data={lines} canWrite={canWrite} />
       {canWrite && (
         <>
           <EntitySheet

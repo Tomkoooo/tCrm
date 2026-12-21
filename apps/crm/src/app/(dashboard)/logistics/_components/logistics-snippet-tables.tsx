@@ -1,5 +1,14 @@
 'use client';
 
+import type { MovementType } from '@crm/db-core';
+import {
+  MOVEMENT_STATUS_LABELS,
+  MOVEMENT_STATUS_TONES,
+  MOVEMENT_TYPE_LABELS,
+  RESERVATION_STATUS_LABELS,
+  RESERVATION_STATUS_TONES,
+  enumValues,
+} from '@/lib/table/tones';
 import type React from 'react';
 import Link from 'next/link';
 import { DataTable } from '@crm/ui';
@@ -24,8 +33,22 @@ const defaultQuery: DataTableQuery = { page: 1, pageSize: 5 };
 export function RecentMovementsTable({ data }: { data: MovementRow[] }) {
   const columns: Array<ColumnDef<MovementRow>> = [
     { key: 'reference', label: 'Hivatkozás', type: 'string', sortable: false, searchable: true },
-    { key: 'type', label: 'Típus', type: 'string', sortable: false },
-    { key: 'status', label: 'Státusz', type: 'string', sortable: false },
+    {
+      key: 'type',
+      label: 'Típus',
+      type: 'enum',
+      sortable: false,
+      enumValues: enumValues(MOVEMENT_TYPE_LABELS),
+      render: (_value, row) => MOVEMENT_TYPE_LABELS[row.type as MovementType] ?? row.type,
+    },
+    {
+      key: 'status',
+      label: 'Státusz',
+      type: 'enum',
+      sortable: false,
+      enumValues: enumValues(MOVEMENT_STATUS_LABELS),
+      badgeTones: MOVEMENT_STATUS_TONES,
+    },
   ];
 
   return (
@@ -47,7 +70,14 @@ export function RecentMovementsTable({ data }: { data: MovementRow[] }) {
 export function ActiveReservationsTable({ data }: { data: ReservationRow[] }) {
   const columns: Array<ColumnDef<ReservationRow>> = [
     { key: 'reference', label: 'Hivatkozás', type: 'string', sortable: false, searchable: true },
-    { key: 'status', label: 'Státusz', type: 'string', sortable: false },
+    {
+      key: 'status',
+      label: 'Státusz',
+      type: 'enum',
+      sortable: false,
+      enumValues: enumValues(RESERVATION_STATUS_LABELS),
+      badgeTones: RESERVATION_STATUS_TONES,
+    },
     { key: 'lineCount', label: 'Sorok', type: 'number', sortable: false, align: 'right' },
   ];
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { vehicleIssues } from '@/lib/table/row-issues';
 import { useState } from 'react';
 import { DataTable, EntitySheet } from '@crm/ui';
 import type { ColumnDef, DataTableQuery } from '@crm/ui';
@@ -13,6 +14,8 @@ export type VehicleRow = {
   maxWeightKg: number;
   maxVolumeM3: number;
   isActive: boolean;
+  registrationDueDate?: Date;
+  insuranceDueDate?: Date;
 };
 
 export function VehiclesTable({
@@ -41,6 +44,7 @@ export function VehiclesTable({
         total={total}
         basePath="/logistics/vehicles"
         rowHref={(row) => `/logistics/vehicles/${row._id}`}
+        rowIssues={(row) => vehicleIssues(row)}
         toolbarExtra={
           canWrite ? (
             <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>

@@ -1,5 +1,7 @@
 'use client';
 
+import { bulkCancelJobsAction } from '../../bulk-actions';
+import { JOB_STATUS_TONES, enumValues } from '@/lib/table/tones';
 import { DataTable } from '@crm/ui';
 import { Badge } from '@crm/ui';
 import type { ColumnDef, DataTableQuery } from '@crm/ui';
@@ -46,10 +48,11 @@ const columns: Array<ColumnDef<JobRow>> = [
   {
     key: 'status',
     label: 'Állapot',
-    type: 'string',
+    type: 'enum',
     sortable: true,
     filterable: true,
-    render: (_value, row) => JOB_STATUS_LABELS[row.status] ?? row.status,
+    enumValues: enumValues(JOB_STATUS_LABELS),
+    badgeTones: JOB_STATUS_TONES,
   },
   {
     key: 'pickupEmployeeName',
@@ -75,7 +78,7 @@ const columns: Array<ColumnDef<JobRow>> = [
     filterable: false,
     render: (_value, row) =>
       row.kitOverride ? (
-        <Badge variant="secondary">helyi BOM</Badge>
+        <Badge variant="warning">helyi BOM</Badge>
       ) : (
         <span className="text-muted-foreground">—</span>
       ),
@@ -87,13 +90,27 @@ export function JobsTable({
   data,
   query,
   total,
+  canWrite,
 }: {
   data: JobRow[];
   query: DataTableQuery;
   total: number;
+  canWrite: boolean;
 }) {
   return (
     <DataTable<JobRow>
+      bulkActions={
+        canWrite
+          ? [
+              {
+                key: 'cancel',
+                label: 'Esemény törlése',
+                confirm: '{n} esemény törlése?',
+                run: (ids) => bulkCancelJobsAction(ids),
+              },
+            ]
+          : undefined
+      }
       mode="server"
       tableId="logistics-jobs"
       data={data}
