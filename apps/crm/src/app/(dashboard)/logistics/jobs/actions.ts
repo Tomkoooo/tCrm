@@ -234,7 +234,7 @@ export async function cancelJobAction(id: string): Promise<JobFormState> {
 }
 
 /** Resolve the current user's role(s) on a job: logistics:write bypasses, otherwise by employee membership. */
-export async function requireJobActor(jobId: string) {
+async function requireJobActor(jobId: string) {
   const user = await getCurrentUser();
   if (!user) throw new Error('Unauthorized');
   await connectDB();

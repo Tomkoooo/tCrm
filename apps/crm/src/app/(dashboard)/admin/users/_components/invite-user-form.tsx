@@ -1,16 +1,16 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { startTransition, useActionState, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Button, Input, Label, Checkbox, Separator } from '@crm/ui';
 import { PermissionGroupSections } from '@/components/admin/permission-group-sections';
 import { inviteUserAction, type UserFormState } from '../actions';
+import { EffectiveRights } from './effective-rights';
+import { groupPermissions } from './group-permissions';
+import { RolePreview, type RolePreviewRole } from './role-preview';
 
-type RoleOption = {
-  id: string;
-  key: string;
-  name: string;
+type RoleOption = RolePreviewRole & {
   isSystem: boolean;
 };
 
@@ -41,14 +41,27 @@ export function InviteUserForm({
     }
   }, [state, router]);
 
-  const groupedPermissions = permissions.reduce<Record<string, PermissionOption[]>>((acc, p) => {
-    acc[p.group] = acc[p.group] ?? [];
-    acc[p.group].push(p);
-    return acc;
-  }, {});
+  const [roleIds, setRoleIds] = useState<string[]>([]);
+  const [directKeys, setDirectKeys] = useState<string[]>([]);
+  const groupedPermissions = groupPermissions(permissions);
 
   return (
-    <form action={action} className="flex flex-col gap-8">
+    // Submitted by hand: a form `action` resets the form afterwards, which unticks the boxes.
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        startTransition(() => action(formData));
+      }}
+      className="flex flex-col gap-8"
+    >
+      {/* Sent from state: a closed permission group unmounts its boxes, a disabled one sends nothing. */}
+      {roleIds.map((id) => (
+        <input key={id} type="hidden" name="roleIds" value={id} />
+      ))}
+      {directKeys.map((key) => (
+        <input key={key} type="hidden" name="directPermissionKeys" value={key} />
+      ))}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="invite-name">Név</Label>
@@ -77,13 +90,26 @@ export function InviteUserForm({
         <h2 className="text-base font-semibold">Szerepkörök</h2>
         <div className="border-border divide-y rounded-md border">
           {roles.map((role) => (
-            <label
-              key={role.id}
-              className="hover:bg-muted/30 flex cursor-pointer items-center gap-3 px-3 py-2"
-            >
-              <Checkbox name="roleIds" value={role.id} />
-              <span className="text-sm font-medium">{role.name}</span>
-            </label>
+            <div key={role.id} className="hover:bg-muted/30 px-3 py-2">
+              <label className="flex cursor-pointer items-center gap-3">
+                <Checkbox
+                  value={role.id}
+                  checked={roleIds.includes(role.id)}
+                  onCheckedChange={(value) =>
+                    setRoleIds((ids) =>
+                      value === true ? [...ids, role.id] : ids.filter((id) => id !== role.id)
+                    )
+                  }
+                />
+                <span className="text-sm font-medium">{role.name}</span>
+              </label>
+              <RolePreview
+                role={role}
+                permissions={permissions}
+                directKeys={directKeys}
+                className="pl-7"
+              />
+            </div>
           ))}
         </div>
       </section>
@@ -100,7 +126,16 @@ export function InviteUserForm({
               key={perm.key}
               className="grid grid-cols-[auto_1fr] items-start gap-3 border-b py-2.5 last:border-0"
             >
-              <Checkbox name="directPermissionKeys" value={perm.key} className="mt-0.5" />
+              <Checkbox
+                value={perm.key}
+                checked={directKeys.includes(perm.key)}
+                onCheckedChange={(value) =>
+                  setDirectKeys((keys) =>
+                    value === true ? [...keys, perm.key] : keys.filter((k) => k !== perm.key)
+                  )
+                }
+                className="mt-0.5"
+              />
               <span className="text-sm leading-snug">
                 <span className="font-medium">{perm.label}</span>
               </span>
@@ -108,6 +143,13 @@ export function InviteUserForm({
           )}
         />
       </section>
+
+      <EffectiveRights
+        roles={roles}
+        permissions={permissions}
+        roleIds={roleIds}
+        directKeys={directKeys}
+      />
 
       <div className="flex justify-end border-t pt-4">
         <Button type="submit" loading={pending} disabled={pending} size="lg">

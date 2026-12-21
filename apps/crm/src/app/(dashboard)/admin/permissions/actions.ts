@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { connectDB, Permission, Role } from '@crm/db-core';
+import { connectDB, Permission, Role, User } from '@crm/db-core';
 import { requirePermission } from '@crm/auth';
 import { resyncRbac } from '@/lib/rbac-bootstrap';
 
@@ -127,10 +127,21 @@ export async function getPermissionsData() {
   await requirePermission('roles:manage');
   await connectDB();
 
-  const [permissions, roles] = await Promise.all([
+  const [permissions, roles, memberCounts] = await Promise.all([
     Permission.find().sort({ group: 1, key: 1 }).exec(),
     Role.find().populate('permissionIds').sort({ name: 1 }).exec(),
+    User.aggregate<{ _id: unknown; total: number; active: number }>([
+      { $unwind: '$roleIds' },
+      {
+        $group: {
+          _id: '$roleIds',
+          total: { $sum: 1 },
+          active: { $sum: { $cond: ['$isActive', 1, 0] } },
+        },
+      },
+    ]).exec(),
   ]);
+  const membersByRole = new Map(memberCounts.map((c) => [String(c._id), c]));
 
   return {
     permissions: permissions.map((p) => ({
@@ -146,6 +157,8 @@ export async function getPermissionsData() {
       name: r.name,
       description: r.description,
       isSystem: r.isSystem,
+      activeMemberCount: membersByRole.get(r._id.toString())?.active ?? 0,
+      memberCount: membersByRole.get(r._id.toString())?.total ?? 0,
       permissionIds: (r.permissionIds as unknown as Array<{ _id: { toString(): string } }>).map(
         (p) => p._id.toString()
       ),

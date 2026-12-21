@@ -64,12 +64,12 @@ The repo's commitlint accepts `T-<n>: …` headers (up to 100 characters) since 
 
 | # | Missing | Ch. | Reference | Size | Status |
 |---|---------|-----|-----------|------|--------|
-| 4.1 | `RolePreview` where roles are assigned (user form, invite), role summary with active member count, effective rights by module (1.2.0) | 05 §9 | `rp:apps/erp/src/app/(dashboard)/admin/users/_components/role-preview.tsx` | M | |
-| 4.2 | `ensurePermissionsSyncedOnce` only sets a flag after the sync, so parallel first requests can both insert a new key (E11000). Share one in-flight promise, add the test (1.8.1) | 05 §4 | `sir:packages/rbac/src/bootstrap.ts`, `bootstrap.test.ts` | S | |
-| 4.3 | **Disabled account keeps access:** `getCurrentUser` / `requireAuth` do not check `isActive`. Permissions go empty, but ownership pages (`/account`, `/hr/me`) stay reachable while the JWT lives (up to 180 days). Add `session.user.active` and `/fiok-letiltva` | 04 §4 | `rp:apps/erp/src/app/(auth)/fiok-letiltva/`, `packages/auth/src/` | M | |
-| 4.4 | `getAccountData(userId)` is exported from a `'use server'` file, takes any user id and has no check. Move it out of the action file (own-record reads take no id) | 05 §6 | — | S | |
-| 4.5 | Other helpers exported from `'use server'` files (`requireLogisticsRead/Write`, `getLogisticsActor`, `requireJobActor`, `buildScopedProductFilter`, `getEditableWarehousesForInventory`): review and move to plain server modules | 05 §5 | — | S | |
-| 4.6 | Integration test for the sync (admin gets every key, `viewer` merges) | 05 §11 | `sir:packages/rbac/src/bootstrap.test.ts` | S | |
+| 4.1 | `RolePreview` where roles are assigned (user form, invite), role summary with active member count, effective rights by module (1.2.0) | 05 §9 | `rp:apps/erp/src/app/(dashboard)/admin/users/_components/role-preview.tsx` | M || done: user form and invite form, plus member counts and `#role-<key>` anchors on the permissions page. Also fixed: saving a user dropped direct rights in closed groups, and the own / last admin account could not be saved |
+| 4.2 | `ensurePermissionsSyncedOnce` only sets a flag after the sync, so parallel first requests can both insert a new key (E11000). Share one in-flight promise, add the test (1.8.1) | 05 §4 | `sir:packages/rbac/src/bootstrap.ts`, `bootstrap.test.ts` | S || done |
+| 4.3 | **Disabled account keeps access:** `getCurrentUser` / `requireAuth` do not check `isActive`. Permissions go empty, but ownership pages (`/account`, `/hr/me`) stay reachable while the JWT lives (up to 180 days). Add `session.user.active` and `/fiok-letiltva` | 04 §4 | `rp:apps/erp/src/app/(auth)/fiok-letiltva/`, `packages/auth/src/` | M || done: also the product image route |
+| 4.4 | `getAccountData(userId)` is exported from a `'use server'` file, takes any user id and has no check. Move it out of the action file (own-record reads take no id) | 05 §6 | — | S || done: `apps/crm/src/lib/account-data.ts` |
+| 4.5 | Other helpers exported from `'use server'` files (`requireLogisticsRead/Write`, `getLogisticsActor`, `requireJobActor`, `buildScopedProductFilter`, `getEditableWarehousesForInventory`): review and move to plain server modules | 05 §5 | — | S || done: unused logistics helpers removed, `requireJobActor` no longer exported, `warehouse-scope.ts` is a plain module |
+| 4.6 | Integration test for the sync (admin gets every key, `viewer` merges) | 05 §11 | `sir:packages/rbac/src/bootstrap.test.ts` | S || done |
 
 Conforming already: permission keys as data, `PermissionModule` registry, `admin` recomputed on sync, page and action
 gates (all dashboard pages gate themselves; `inventory/import` is only a redirect), setup wizard, invitations, password reset.

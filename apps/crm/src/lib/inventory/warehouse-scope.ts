@@ -1,5 +1,3 @@
-'use server';
-
 import mongoose from 'mongoose';
 import { getCurrentUser, hasPermission } from '@crm/auth';
 import {

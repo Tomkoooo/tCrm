@@ -35,6 +35,8 @@ type Role = {
   description?: string;
   isSystem: boolean;
   permissionIds: string[];
+  activeMemberCount: number;
+  memberCount: number;
 };
 
 const initialState: PermissionsFormState = { success: false, message: '' };
@@ -90,7 +92,7 @@ function RolePermissionsCard({
 
   return (
     <Collapsible defaultOpen={false}>
-      <Card>
+      <Card id={`role-${role.key}`}>
         <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0 pb-3">
           <CollapsibleTrigger className="flex min-w-0 flex-1 items-start gap-2 text-left [&[data-state=open]>svg]:rotate-180">
             <ChevronDownIcon className="text-muted-foreground mt-0.5 h-4 w-4 shrink-0 transition-transform" />
@@ -100,6 +102,10 @@ function RolePermissionsCard({
                 {role.isSystem && <Badge variant="secondary">Rendszer</Badge>}
                 <Badge variant="outline" className="font-normal">
                   {enabledCount} jog
+                </Badge>
+                <Badge variant="outline" className="font-normal">
+                  {role.activeMemberCount} aktív felhasználó
+                  {role.memberCount > role.activeMemberCount && ` (${role.memberCount} összesen)`}
                 </Badge>
               </CardTitle>
               <CardDescription className="mt-1">

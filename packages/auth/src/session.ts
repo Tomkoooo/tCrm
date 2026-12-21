@@ -1,8 +1,12 @@
 import { auth } from './auth-instance';
 
+/** Where a still-signed-in but deactivated account is sent to sign out. */
+export const INACTIVE_ACCOUNT_PATH = '/fiok-letiltva';
+
+/** `null` for no session — and for a session whose account has been deactivated since. */
 export async function getCurrentUser() {
   const session = await auth();
-  if (!session?.user?.id) return null;
+  if (!session?.user?.id || session.user.active === false) return null;
 
   return {
     id: session.user.id,
@@ -16,6 +20,12 @@ export async function getCurrentUser() {
 export type AuthUser = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>;
 
 export async function requireAuth(): Promise<AuthUser> {
+  const session = await auth();
+  // Not to /login: the middleware still sees a valid JWT and would bounce back here.
+  if (session?.user?.id && session.user.active === false) {
+    const { redirect } = await import('next/navigation');
+    redirect(INACTIVE_ACCOUNT_PATH);
+  }
   const user = await getCurrentUser();
   if (!user) {
     const { redirect } = await import('next/navigation');

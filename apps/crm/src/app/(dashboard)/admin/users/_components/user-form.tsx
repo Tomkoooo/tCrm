@@ -1,16 +1,16 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { startTransition, useActionState, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Button, Input, Label, Badge, Checkbox, Separator } from '@crm/ui';
 import { PermissionGroupSections } from '@/components/admin/permission-group-sections';
 import { createUserAction, updateUserAction, type UserFormState } from '../actions';
+import { EffectiveRights } from './effective-rights';
+import { groupPermissions } from './group-permissions';
+import { RolePreview, type RolePreviewRole } from './role-preview';
 
-type RoleOption = {
-  id: string;
-  key: string;
-  name: string;
+type RoleOption = RolePreviewRole & {
   description?: string;
   isSystem: boolean;
 };
@@ -81,14 +81,27 @@ export function UserForm({ mode, roles, permissions, initial, currentUserId }: U
     }
   }, [state, mode, router]);
 
-  const groupedPermissions = permissions.reduce<Record<string, PermissionOption[]>>((acc, p) => {
-    acc[p.group] = acc[p.group] ?? [];
-    acc[p.group].push(p);
-    return acc;
-  }, {});
+  const [roleIds, setRoleIds] = useState<string[]>(initial?.roleIds ?? []);
+  const [directKeys, setDirectKeys] = useState<string[]>(initial?.directPermissionKeys ?? []);
+  const groupedPermissions = groupPermissions(permissions);
 
   return (
-    <form action={action} className="flex w-full max-w-3xl flex-col gap-8">
+    // Submitted by hand: a form `action` resets the form afterwards, which unticks the boxes.
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        startTransition(() => action(formData));
+      }}
+      className="flex w-full max-w-3xl flex-col gap-8"
+    >
+      {/* Sent from state: a closed permission group unmounts its boxes, a disabled one sends nothing. */}
+      {roleIds.map((id) => (
+        <input key={id} type="hidden" name="roleIds" value={id} />
+      ))}
+      {directKeys.map((key) => (
+        <input key={key} type="hidden" name="directPermissionKeys" value={key} />
+      ))}
       <FormSection title="Fiók adatok" description="Alap belépési adatok.">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
@@ -104,7 +117,6 @@ export function UserForm({ mode, roles, permissions, initial, currentUserId }: U
               defaultValue={initial?.email}
               required
               readOnly={mode === 'edit' && isSelf}
-              disabled={mode === 'edit' && isSelf}
               className={mode === 'edit' && isSelf ? 'bg-muted' : undefined}
             />
             {mode === 'edit' && isSelf && (
@@ -128,6 +140,9 @@ export function UserForm({ mode, roles, permissions, initial, currentUserId }: U
             )}
           </div>
         </div>
+        {lockActive && (initial?.isActive ?? true) && (
+          <input type="hidden" name="isActive" value="true" />
+        )}
         <div className="flex items-center gap-2 pt-1">
           <Checkbox
             id="isActive"
@@ -161,31 +176,40 @@ export function UserForm({ mode, roles, permissions, initial, currentUserId }: U
               const checked = initial?.roleIds.includes(role.id) ?? false;
               const adminLocked = initial?.isLastActiveAdmin && role.key === 'admin' && checked;
               return (
-                <label
-                  key={role.id}
-                  className="hover:bg-muted/30 grid cursor-pointer grid-cols-[2.5rem_1fr_6.5rem] items-center gap-2 px-3 py-2.5"
-                >
-                  <Checkbox
-                    name="roleIds"
-                    value={role.id}
-                    defaultChecked={checked}
-                    disabled={adminLocked}
-                    className="justify-self-center"
+                <div key={role.id} className="hover:bg-muted/30 px-3 py-2.5">
+                  <label className="grid cursor-pointer grid-cols-[2.5rem_1fr_6.5rem] items-center gap-2">
+                    <Checkbox
+                      value={role.id}
+                      checked={roleIds.includes(role.id)}
+                      onCheckedChange={(value) =>
+                        setRoleIds((ids) =>
+                          value === true ? [...ids, role.id] : ids.filter((id) => id !== role.id)
+                        )
+                      }
+                      disabled={adminLocked}
+                      className="justify-self-center"
+                    />
+                    <span className="text-sm font-medium">{role.name}</span>
+                    <span className="flex justify-end gap-1">
+                      {role.isSystem && (
+                        <Badge variant="secondary" className="text-xs">
+                          Rendszer
+                        </Badge>
+                      )}
+                      {adminLocked && (
+                        <Badge variant="outline" className="text-xs">
+                          Kötelező
+                        </Badge>
+                      )}
+                    </span>
+                  </label>
+                  <RolePreview
+                    role={role}
+                    permissions={permissions}
+                    directKeys={directKeys}
+                    className="pl-12"
                   />
-                  <span className="text-sm font-medium">{role.name}</span>
-                  <span className="flex justify-end gap-1">
-                    {role.isSystem && (
-                      <Badge variant="secondary" className="text-xs">
-                        Rendszer
-                      </Badge>
-                    )}
-                    {adminLocked && (
-                      <Badge variant="outline" className="text-xs">
-                        Kötelező
-                      </Badge>
-                    )}
-                  </span>
-                </label>
+                </div>
               );
             })}
           </div>
@@ -207,9 +231,13 @@ export function UserForm({ mode, roles, permissions, initial, currentUserId }: U
               className="grid grid-cols-[auto_1fr] items-start gap-3 border-b py-2.5 last:border-0"
             >
               <Checkbox
-                name="directPermissionKeys"
                 value={perm.key}
-                defaultChecked={initial?.directPermissionKeys.includes(perm.key)}
+                checked={directKeys.includes(perm.key)}
+                onCheckedChange={(value) =>
+                  setDirectKeys((keys) =>
+                    value === true ? [...keys, perm.key] : keys.filter((k) => k !== perm.key)
+                  )
+                }
                 className="mt-0.5"
               />
               <span className="text-sm leading-snug">
@@ -220,6 +248,13 @@ export function UserForm({ mode, roles, permissions, initial, currentUserId }: U
           )}
         />
       </FormSection>
+
+      <EffectiveRights
+        roles={roles}
+        permissions={permissions}
+        roleIds={roleIds}
+        directKeys={directKeys}
+      />
 
       <div className="flex justify-end border-t pt-4">
         <Button type="submit" loading={pending} disabled={pending} size="lg">

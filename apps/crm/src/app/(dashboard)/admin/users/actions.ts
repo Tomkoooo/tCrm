@@ -172,10 +172,17 @@ export async function getUsersEditorData() {
   await requirePermission('users:write');
   await connectDB();
 
-  const [roles, permissions] = await Promise.all([
-    Role.find().sort({ name: 1 }).lean().exec(),
+  const [roles, permissions, activeCounts] = await Promise.all([
+    Role.find().populate({ path: 'permissionIds', select: 'key' }).sort({ name: 1 }).lean().exec(),
     Permission.find().sort({ group: 1, key: 1 }).lean().exec(),
+    // Active users per role, in one pass for all roles.
+    User.aggregate<{ _id: unknown; count: number }>([
+      { $match: { isActive: true } },
+      { $unwind: '$roleIds' },
+      { $group: { _id: '$roleIds', count: { $sum: 1 } } },
+    ]).exec(),
   ]);
+  const activeByRole = new Map(activeCounts.map((c) => [String(c._id), c.count]));
 
   return {
     roles: roles.map((r) => ({
@@ -184,6 +191,10 @@ export async function getUsersEditorData() {
       name: r.name,
       description: r.description,
       isSystem: Boolean(r.isSystem),
+      activeMemberCount: activeByRole.get(String(r._id)) ?? 0,
+      permissionKeys: ((r.permissionIds ?? []) as unknown as Array<{ key?: string }>)
+        .map((p) => p?.key)
+        .filter((key): key is string => Boolean(key)),
     })),
     permissions: permissions.map((p) => ({
       key: p.key,

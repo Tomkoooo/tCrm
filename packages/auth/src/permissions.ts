@@ -1,6 +1,18 @@
 import { connectDB, Permission, Role, User } from '@crm/db-core';
 
 export async function getEffectivePermissionKeys(userId: string): Promise<Set<string>> {
+  return (await getSessionAccess(userId)).permissions;
+}
+
+/**
+ * What a session may do, from one read of the user: its keys, and whether the account is still
+ * active at all. A deactivated account keeps a valid JWT until it expires, so "active" has to be
+ * re-read on every request — an empty key set alone would still let it reach pages that are
+ * gated by ownership rather than by a key (e.g. `/hr/me`).
+ */
+export async function getSessionAccess(
+  userId: string
+): Promise<{ active: boolean; permissions: Set<string> }> {
   await connectDB();
 
   const user = await User.findById(userId)
@@ -11,7 +23,7 @@ export async function getEffectivePermissionKeys(userId: string): Promise<Set<st
     .exec();
 
   if (!user || !user.isActive) {
-    return new Set();
+    return { active: false, permissions: new Set() };
   }
 
   const keys = new Set<string>(user.directPermissionKeys ?? []);
@@ -24,7 +36,7 @@ export async function getEffectivePermissionKeys(userId: string): Promise<Set<st
     }
   }
 
-  return keys;
+  return { active: true, permissions: keys };
 }
 
 export async function userHasPermission(userId: string, permissionKey: string): Promise<boolean> {

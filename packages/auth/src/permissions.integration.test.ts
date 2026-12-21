@@ -3,7 +3,12 @@ import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { createTestMongo } from '@crm/test-utils/mongo-memory';
 import { Permission, Role, User, connectDB } from '@crm/db-core';
-import { getEffectivePermissionKeys, userHasAnyPermission, userHasPermission } from './permissions';
+import {
+  getEffectivePermissionKeys,
+  getSessionAccess,
+  userHasAnyPermission,
+  userHasPermission,
+} from './permissions';
 
 let mongo: MongoMemoryServer;
 
@@ -77,8 +82,9 @@ describe('getEffectivePermissionKeys', () => {
       isActive: false,
     });
 
-    const keys = await getEffectivePermissionKeys(user._id.toString());
-    expect(keys.size).toBe(0);
+    const access = await getSessionAccess(user._id.toString());
+    expect(access.active).toBe(false);
+    expect(access.permissions.size).toBe(0);
   });
 });
 

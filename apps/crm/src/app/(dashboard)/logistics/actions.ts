@@ -336,15 +336,3 @@ export async function releaseReservationAction(
     };
   }
 }
-
-export async function requireLogisticsRead() {
-  await requireAnyPermission([...LOGISTICS_READ_PERMISSION_KEYS]);
-}
-
-export async function requireLogisticsWrite() {
-  await requirePermission('logistics:write');
-}
-
-export async function getLogisticsActor() {
-  return requireAuth();
-}

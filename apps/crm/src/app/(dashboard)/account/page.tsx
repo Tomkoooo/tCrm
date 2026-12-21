@@ -2,7 +2,7 @@ import { requireAuth, getEffectivePermissionKeys } from '@crm/auth';
 import { connectDB, Permission } from '@crm/db-core';
 import { Container } from '@crm/ui';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@crm/ui';
-import { getAccountData } from './actions';
+import { getOwnAccountData } from '@/lib/account-data';
 import { ProfileForm } from './_components/profile-form';
 import { PasswordForm } from './_components/password-form';
 import { PermissionsSummary } from './_components/permissions-summary';
@@ -11,7 +11,7 @@ export default async function AccountPage() {
   const sessionUser = await requireAuth();
   if (!sessionUser) return null;
 
-  const account = await getAccountData(sessionUser.id);
+  const account = await getOwnAccountData();
 
   if (!account) {
     return null;

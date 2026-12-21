@@ -5,6 +5,8 @@ declare module 'next-auth' {
     user: {
       id: string;
       permissions: string[];
+      /** `false` once the account is deactivated (or deleted) — the JWT outlives that. */
+      active?: boolean;
     } & DefaultSession['user'];
   }
 }

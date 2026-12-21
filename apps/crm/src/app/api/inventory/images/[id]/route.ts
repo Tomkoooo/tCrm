@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
-import { auth } from '@crm/auth';
+import { getCurrentUser } from '@crm/auth';
 import { connectDB, getUploadsBucket, Media } from '@crm/db-core';
 async function streamGridFs(fileId: ObjectId, contentType: string) {
   const bucket = getUploadsBucket();
@@ -19,8 +19,7 @@ async function streamGridFs(fileId: ObjectId, contentType: string) {
 }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await auth();
-  if (!session?.user) {
+  if (!(await getCurrentUser())) {
     return new NextResponse(null, { status: 401 });
   }
 

@@ -3,7 +3,7 @@ import Credentials from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
 import { connectDB, User } from '@crm/db-core';
 import { loginSchema } from './validation';
-import { getEffectivePermissionKeys } from './permissions';
+import { getEffectivePermissionKeys, getSessionAccess } from './permissions';
 import { consumeMagicLink } from './magic-link';
 
 export const authConfig: NextAuthConfig = {
@@ -79,8 +79,9 @@ export const authConfig: NextAuthConfig = {
     async session({ session, token }) {
       if (session.user && token.id) {
         session.user.id = token.id as string;
-        const permissions = await getEffectivePermissionKeys(token.id as string);
-        session.user.permissions = Array.from(permissions);
+        const access = await getSessionAccess(token.id as string);
+        session.user.permissions = Array.from(access.permissions);
+        session.user.active = access.active;
       }
       return session;
     },
