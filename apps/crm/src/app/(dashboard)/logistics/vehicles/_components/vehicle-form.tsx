@@ -17,7 +17,7 @@ export function CreateVehicleForm({ onSuccess }: { onSuccess?: () => void }) {
 
   return (
     <form action={action} className="flex flex-col gap-4">
-      {state.message && !state.success && <p className="text-sm text-red-600">{state.message}</p>}
+      {state.message && !state.success && <p className="text-danger text-sm">{state.message}</p>}
       <div className="grid gap-3 md:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="name">Megnevezés</Label>

@@ -33,7 +33,7 @@ export function RosterShiftForm({
         {event?.id ? <input type="hidden" name="id" value={event.id} /> : null}
         <input type="hidden" name="employeeId" value={employeeId} />
         {state.message ? (
-          <p className={state.success ? 'text-sm text-green-700' : 'text-sm text-red-600'}>
+          <p className={state.success ? 'text-success text-sm' : 'text-danger text-sm'}>
             {state.message}
           </p>
         ) : null}

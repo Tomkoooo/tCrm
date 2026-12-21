@@ -64,9 +64,7 @@ export function EditEmployeeForm({
       <input type="hidden" name="userId" value={userId} />
       {state.message ? (
         <p
-          className={
-            state.success ? 'text-sm text-green-700 dark:text-green-400' : 'text-sm text-red-600'
-          }
+          className={state.success ? 'text-success text-sm' : 'text-danger text-sm'}
           role={state.success ? 'status' : 'alert'}
         >
           {state.message}

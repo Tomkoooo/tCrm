@@ -75,12 +75,12 @@ export function SchedulePlanCreateForm({
   return (
     <form action={action} className="flex flex-col gap-6">
       {state.success === false && state.message ? (
-        <p className="text-sm text-red-600">{state.message}</p>
+        <p className="text-danger text-sm">{state.message}</p>
       ) : null}
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="title">
-          Megnevezés <span className="text-red-600">*</span>
+          Megnevezés <span className="text-danger">*</span>
         </Label>
         <Input
           id="title"
@@ -89,12 +89,12 @@ export function SchedulePlanCreateForm({
           maxLength={200}
           placeholder="pl. 2026. október — Eseménycsapat"
         />
-        {fieldError('title') ? <p className="text-sm text-red-600">{fieldError('title')}</p> : null}
+        {fieldError('title') ? <p className="text-danger text-sm">{fieldError('title')}</p> : null}
       </div>
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="companyId">
-          Cég <span className="text-red-600">*</span>
+          Cég <span className="text-danger">*</span>
         </Label>
         <SearchSelect
           id="companyId"
@@ -115,7 +115,7 @@ export function SchedulePlanCreateForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="startDateKey">
-            Első nap <span className="text-red-600">*</span>
+            Első nap <span className="text-danger">*</span>
           </Label>
           <Input
             id="startDateKey"
@@ -126,12 +126,12 @@ export function SchedulePlanCreateForm({
             onChange={(e) => setStartDateKey(e.target.value)}
           />
           {fieldError('startDateKey') ? (
-            <p className="text-sm text-red-600">{fieldError('startDateKey')}</p>
+            <p className="text-danger text-sm">{fieldError('startDateKey')}</p>
           ) : null}
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="endDateKey">
-            Utolsó nap <span className="text-red-600">*</span>
+            Utolsó nap <span className="text-danger">*</span>
           </Label>
           <Input
             id="endDateKey"
@@ -143,7 +143,7 @@ export function SchedulePlanCreateForm({
             onChange={(e) => setEndDateKey(e.target.value)}
           />
           {fieldError('endDateKey') ? (
-            <p className="text-sm text-red-600">{fieldError('endDateKey')}</p>
+            <p className="text-danger text-sm">{fieldError('endDateKey')}</p>
           ) : null}
         </div>
       </div>
@@ -174,7 +174,7 @@ export function SchedulePlanCreateForm({
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
           <Label>
-            Dolgozók <span className="text-red-600">*</span>
+            Dolgozók <span className="text-danger">*</span>
           </Label>
           <div className="flex gap-2">
             <Button
@@ -225,11 +225,11 @@ export function SchedulePlanCreateForm({
           <input key={id} type="hidden" name="employeeIds" value={id} />
         ))}
         {fieldError('employeeIds') ? (
-          <p className="text-sm text-red-600">{fieldError('employeeIds')}</p>
+          <p className="text-danger text-sm">{fieldError('employeeIds')}</p>
         ) : null}
 
         {unreachable.length > 0 ? (
-          <div className="flex gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+          <div className="border-warning-border bg-warning-soft text-warning-soft-foreground flex gap-2 rounded-md border p-3 text-xs">
             <AlertTriangleIcon className="mt-0.5 h-4 w-4 shrink-0" />
             <div>
               <p className="font-medium">

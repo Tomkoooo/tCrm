@@ -17,7 +17,7 @@ export function TimeOffReviewButtons({ id }: { id: string }) {
         </p>
       ) : null}
       {state.success && state.message ? (
-        <p className="text-xs text-green-700 dark:text-green-400" role="status">
+        <p className="text-success text-xs" role="status">
           {state.message}
         </p>
       ) : null}

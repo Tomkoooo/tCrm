@@ -261,7 +261,7 @@ export function SchedulePlanEditor({
       ) : null}
 
       {unreachable.length > 0 ? (
-        <div className="flex gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+        <div className="border-warning-border bg-warning-soft text-warning-soft-foreground flex gap-2 rounded-md border p-3 text-xs">
           <AlertTriangleIcon className="mt-0.5 h-4 w-4 shrink-0" />
           <p>
             Kiküldéskor kimarad: {unreachable.map((u) => `${u.name} (${u.reason})`).join(', ')}.
@@ -285,7 +285,7 @@ export function SchedulePlanEditor({
                   <div className="flex items-center gap-1">
                     <span className="truncate">{employee.name}</span>
                     {unreachableIds.has(employee.id) ? (
-                      <AlertTriangleIcon className="h-3 w-3 shrink-0 text-amber-600" />
+                      <AlertTriangleIcon className="text-warning h-3 w-3 shrink-0" />
                     ) : null}
                   </div>
                 </th>
@@ -370,7 +370,7 @@ export function SchedulePlanEditor({
                                 onBlur={() => canWrite && saveCell(employee.id, dayKey)}
                               />
                               {cell?.overnight ? (
-                                <span className="text-xs text-amber-600" title="Másnap ér véget">
+                                <span className="text-warning text-xs" title="Másnap ér véget">
                                   +1
                                 </span>
                               ) : null}
@@ -877,7 +877,7 @@ function SettingsSheet({
             ))}
           </div>
           {removed.length > 0 ? (
-            <p className="text-sm text-amber-700 dark:text-amber-400">
+            <p className="text-warning text-sm">
               {removed.map((e) => e.name).join(', ')} eltávolításával a hozzájuk tartozó műszakok is
               törlődnek ebből a beosztásból.
             </p>

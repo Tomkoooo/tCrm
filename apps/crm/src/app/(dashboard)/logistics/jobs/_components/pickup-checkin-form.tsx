@@ -43,7 +43,7 @@ export function PickupCheckInForm({ jobId, lines }: { jobId: string; lines: Pick
       <input type="hidden" name="linesJson" value={linesJson} />
       <input type="hidden" name="note" value={note} />
       {state.message && (
-        <p className={state.success ? 'text-sm text-green-700' : 'text-sm text-red-600'}>
+        <p className={state.success ? 'text-success text-sm' : 'text-danger text-sm'}>
           {state.message}
         </p>
       )}

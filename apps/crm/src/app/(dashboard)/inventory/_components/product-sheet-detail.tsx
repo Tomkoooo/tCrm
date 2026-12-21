@@ -11,7 +11,7 @@ import type { ProductTableRow } from '@/lib/inventory/product-table-columns';
 import { deleteProductAction } from '../actions';
 import { ProductEditPanel } from './product-edit-panel';
 import { StockCountButton } from './stock-count-dialog';
-import { Button } from '@crm/ui';
+import { Button, useConfirm } from '@crm/ui';
 
 const SKU_HINT =
   'CRM SKU = kategória előtag + beszállítói cikkszám. SM import módban a product_id_SM a forrás.';
@@ -27,6 +27,7 @@ export function ProductSheetDetail({
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
+  const { confirm, confirmDialog } = useConfirm();
   const [pendingDelete, startDelete] = useTransition();
 
   const title = row.name_hu ?? row.name_en ?? row.sku;
@@ -46,6 +47,7 @@ export function ProductSheetDetail({
 
   return (
     <div className="flex flex-col gap-4 text-sm">
+      {confirmDialog}
       {row.thumbnailUrl ? (
         <img
           src={row.thumbnailUrl}
@@ -106,9 +108,13 @@ export function ProductSheetDetail({
             variant="destructive"
             loading={pendingDelete}
             disabled={pendingDelete}
-            onClick={() => {
-              if (!confirm(`Inaktiválja a terméket (${formatProductSkuLine(title, row.sku)})?`))
-                return;
+            onClick={async () => {
+              const ok = await confirm({
+                title: `Inaktiválja a terméket (${formatProductSkuLine(title, row.sku)})?`,
+                confirmLabel: 'Inaktiválás',
+                destructive: true,
+              });
+              if (!ok) return;
               startDelete(async () => {
                 const fd = new FormData();
                 fd.set('sku', row.sku);

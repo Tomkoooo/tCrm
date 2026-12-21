@@ -209,9 +209,7 @@ function StockCountDialog({
                       <div>
                         <p>
                           <span className="font-medium">{row.warehouseName}</span>{' '}
-                          <span
-                            className={row.delta >= 0 ? 'text-emerald-700' : 'text-destructive'}
-                          >
+                          <span className={row.delta >= 0 ? 'text-success' : 'text-destructive'}>
                             {row.delta > 0 ? `+${row.delta}` : row.delta}
                           </span>
                         </p>

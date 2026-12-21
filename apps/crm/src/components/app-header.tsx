@@ -9,7 +9,9 @@ import {
   BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbSeparator,
+  ElementExportMenu,
 } from '@crm/ui';
+import { useBranding } from '@/components/branding-provider';
 import { SidebarTrigger } from '@crm/ui';
 import { Container } from '@crm/ui';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -66,6 +68,8 @@ export default function AppHeader() {
   const pathname = usePathname();
   const pathnameSegments = pathname.split('/').filter((segment) => segment !== '');
   const ref = useRef<HTMLDivElement>(null);
+  const branding = useBranding();
+  const exportRoot = () => document.querySelector<HTMLElement>('main');
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -81,36 +85,39 @@ export default function AppHeader() {
   }, [pathnameSegments.length]);
 
   return (
-    <Container className="bg-background z-20 shrink-0 pb-0">
-      <div className="flex flex-row items-center gap-2">
-        <SidebarTrigger />
-        <Breadcrumb className="invis-scroll flex-1 overflow-x-auto" ref={ref}>
-          <BreadcrumbList className="flex flex-row flex-nowrap items-center gap-2">
-            {pathnameSegments.length > 0 ? (
-              pathnameSegments.map((segment, index) => (
-                <div key={`item-${index}`} className="flex flex-row items-center gap-2">
-                  {index > 0 && <BreadcrumbSeparator />}
-                  <BreadcrumbItem>
-                    <BreadcrumbLink asChild>
-                      <Link href={`/${pathnameSegments.slice(0, index + 1).join('/')}`}>
-                        {translateSegment(segment)}
-                      </Link>
-                    </BreadcrumbLink>
-                  </BreadcrumbItem>
-                </div>
-              ))
-            ) : (
-              <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <Link href="/">Vezérlőpult</Link>
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-            )}
-          </BreadcrumbList>
-        </Breadcrumb>
-        <ThemeToggle />
-      </div>
-      <hr className="mt-4" />
-    </Container>
+    <div data-print="hide" className="shrink-0">
+      <Container className="bg-background z-20 pb-0">
+        <div className="flex flex-row items-center gap-2">
+          <SidebarTrigger />
+          <Breadcrumb className="invis-scroll flex-1 overflow-x-auto" ref={ref}>
+            <BreadcrumbList className="flex flex-row flex-nowrap items-center gap-2">
+              {pathnameSegments.length > 0 ? (
+                pathnameSegments.map((segment, index) => (
+                  <div key={`item-${index}`} className="flex flex-row items-center gap-2">
+                    {index > 0 && <BreadcrumbSeparator />}
+                    <BreadcrumbItem>
+                      <BreadcrumbLink asChild>
+                        <Link href={`/${pathnameSegments.slice(0, index + 1).join('/')}`}>
+                          {translateSegment(segment)}
+                        </Link>
+                      </BreadcrumbLink>
+                    </BreadcrumbItem>
+                  </div>
+                ))
+              ) : (
+                <BreadcrumbItem>
+                  <BreadcrumbLink asChild>
+                    <Link href="/">Vezérlőpult</Link>
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+              )}
+            </BreadcrumbList>
+          </Breadcrumb>
+          <ElementExportMenu getRoot={exportRoot} companyName={branding.companyName} />
+          <ThemeToggle />
+        </div>
+        <hr className="mt-4" />
+      </Container>
+    </div>
   );
 }

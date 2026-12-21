@@ -43,7 +43,7 @@ export function LeaveImportClient() {
         </Button>
       </form>
 
-      {message ? <p className="text-sm text-red-600">{message}</p> : null}
+      {message ? <p className="text-danger text-sm">{message}</p> : null}
 
       {preview ? (
         <div className="flex flex-col gap-3">

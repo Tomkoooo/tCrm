@@ -37,7 +37,7 @@ export function ReservationForm({
   return (
     <form action={action} className="flex flex-col gap-4">
       {state.message && (
-        <p className={`text-sm ${state.success ? 'text-green-700' : 'text-red-600'}`} role="status">
+        <p className={`text-sm ${state.success ? 'text-success' : 'text-danger'}`} role="status">
           {state.message}
         </p>
       )}
@@ -45,7 +45,7 @@ export function ReservationForm({
       <div className="grid gap-4 md:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="productId">
-            Product <span className="text-red-600">*</span>
+            Product <span className="text-danger">*</span>
           </Label>
           <SearchSelect id="productId" name="productId" className={selectClassName} required>
             <option value="">Select product</option>
@@ -59,7 +59,7 @@ export function ReservationForm({
 
         <div className="flex flex-col gap-2">
           <Label htmlFor="warehouseId">
-            Warehouse <span className="text-red-600">*</span>
+            Warehouse <span className="text-danger">*</span>
           </Label>
           <SearchSelect id="warehouseId" name="warehouseId" className={selectClassName} required>
             <option value="">Select warehouse</option>
@@ -73,7 +73,7 @@ export function ReservationForm({
 
         <div className="flex flex-col gap-2">
           <Label htmlFor="quantity">
-            Quantity <span className="text-red-600">*</span>
+            Quantity <span className="text-danger">*</span>
           </Label>
           <Input id="quantity" name="quantity" type="number" min="0.000001" step="any" required />
         </div>

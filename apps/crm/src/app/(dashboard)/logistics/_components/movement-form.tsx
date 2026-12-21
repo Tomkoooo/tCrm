@@ -68,7 +68,7 @@ export function MovementForm({
       </div>
 
       {state.message && !state.success && (
-        <p className="text-sm text-red-600" role="alert">
+        <p className="text-danger text-sm" role="alert">
           {state.message}
         </p>
       )}
@@ -127,12 +127,12 @@ export function MovementForm({
               Kiválasztva: <span className="text-foreground font-medium">{productLabel}</span>
             </p>
           )}
-          {!productId && <p className="text-xs text-amber-600">Válasszon terméket a keresőből.</p>}
+          {!productId && <p className="text-warning text-xs">Válasszon terméket a keresőből.</p>}
         </div>
 
         <div className="flex flex-col gap-2">
           <Label htmlFor="quantity">
-            Mennyiség <span className="text-red-600">*</span>
+            Mennyiség <span className="text-danger">*</span>
           </Label>
           <Input
             id="quantity"

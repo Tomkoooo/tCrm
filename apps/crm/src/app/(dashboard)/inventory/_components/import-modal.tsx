@@ -266,7 +266,7 @@ export function ImportModal({ open, onOpenChange }: ImportModalProps) {
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
           <div className="flex flex-col gap-2">
             <Label htmlFor="import-file">
-              Excel fájl <span className="text-red-600">*</span>
+              Excel fájl <span className="text-danger">*</span>
             </Label>
             <Input
               id="import-file"

@@ -38,7 +38,7 @@ export function LoginForm({ showRegisterLink = false }: { showRegisterLink?: boo
               <Label htmlFor="email">Email</Label>
               <Input id="email" name="email" type="email" autoComplete="email" required />
               {state.success === false && state.fieldErrors?.email && (
-                <p className="text-sm text-red-600">{state.fieldErrors.email[0]}</p>
+                <p className="text-danger text-sm">{state.fieldErrors.email[0]}</p>
               )}
             </div>
             <div className="flex flex-col gap-2">
@@ -51,7 +51,7 @@ export function LoginForm({ showRegisterLink = false }: { showRegisterLink?: boo
                 required
               />
               {state.success === false && state.fieldErrors?.password && (
-                <p className="text-sm text-red-600">{state.fieldErrors.password[0]}</p>
+                <p className="text-danger text-sm">{state.fieldErrors.password[0]}</p>
               )}
             </div>
             <Button

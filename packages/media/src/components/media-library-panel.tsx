@@ -4,7 +4,15 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link';
 import { ExternalLink, ImageIcon, Link2, Trash2, Upload, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button, Checkbox, FileUploadButton, Input, Label, SearchSelect } from '@crm/ui';
+import {
+  Button,
+  Checkbox,
+  FileUploadButton,
+  Input,
+  Label,
+  SearchSelect,
+  useConfirm,
+} from '@crm/ui';
 import { cn } from '@crm/lib';
 import {
   fileNeedsCrop,
@@ -326,9 +334,16 @@ export function MediaLibraryPanel({
     }
   };
 
+  const { confirm, confirmDialog } = useConfirm();
+
   const deleteDetail = async () => {
     if (!detail || !canDelete || deletePending) return;
-    if (!confirm('Biztosan törli ezt a médiát?')) return;
+    const ok = await confirm({
+      title: 'Biztosan törli ezt a médiát?',
+      confirmLabel: 'Törlés',
+      destructive: true,
+    });
+    if (!ok) return;
     setDeletePending(true);
     try {
       const res = await fetch(`/api/media/${detail.id}`, { method: 'DELETE' });
@@ -514,6 +529,7 @@ export function MediaLibraryPanel({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      {confirmDialog}
       <div className="flex shrink-0 border-b px-2">
         {tabs
           .filter((t) => !t.hidden)

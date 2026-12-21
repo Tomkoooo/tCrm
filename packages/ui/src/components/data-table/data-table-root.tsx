@@ -1,5 +1,6 @@
 'use client';
 
+import { useConfirm } from '../confirm-dialog';
 import { SearchSelect } from '../search-select';
 import type React from 'react';
 import Link from 'next/link';
@@ -472,18 +473,18 @@ export function DataTableRoot<T extends Record<string, unknown>>({
   const groupBulkFields = resolvedBulkActions.filter((a) => a.options).length >= 3;
   const activeBulkField = resolvedBulkActions.find((a) => a.options && a.key === bulkField);
 
+  const { confirm, confirmDialog } = useConfirm();
+
   const runBulk = async (
     action: (typeof resolvedBulkActions)[number],
     value: string | undefined
   ) => {
     if (selectedRowKeys.length === 0 || bulkRunning) return;
     const optionLabel = action.options?.find((o) => o.value === value)?.label;
-    if (
-      !window.confirm(
-        bulkConfirmText(action.confirm, selectedRowKeys.length, action.label, optionLabel)
-      )
-    )
-      return;
+    const ok = await confirm({
+      title: bulkConfirmText(action.confirm, selectedRowKeys.length, action.label, optionLabel),
+    });
+    if (!ok) return;
     setBulkRunning(true);
     try {
       const res = await action.run(selectedRowKeys, value);
@@ -622,6 +623,7 @@ export function DataTableRoot<T extends Record<string, unknown>>({
 
   return (
     <div ref={rootRef} className="flex flex-col gap-3">
+      {confirmDialog}
       <div
         data-export="skip"
         className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center"

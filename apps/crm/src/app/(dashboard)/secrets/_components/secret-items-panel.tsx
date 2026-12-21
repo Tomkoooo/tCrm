@@ -16,6 +16,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  useConfirm,
 } from '@crm/ui';
 import type { SecretValueFormat } from '@crm/db-core';
 import {
@@ -135,8 +136,15 @@ export function SecretItemsPanel({
     }
   };
 
-  const handleDelete = (itemId: string) => {
-    if (!confirm('Biztosan törli ezt a titkot?')) return;
+  const { confirm, confirmDialog } = useConfirm();
+
+  const handleDelete = async (itemId: string) => {
+    const ok = await confirm({
+      title: 'Biztosan törli ezt a titkot?',
+      confirmLabel: 'Törlés',
+      destructive: true,
+    });
+    if (!ok) return;
     startTransition(async () => {
       const result = await deleteSecretItemAction(projectId, itemId);
       if (result.success) {
@@ -155,6 +163,7 @@ export function SecretItemsPanel({
 
   return (
     <div className="flex flex-col gap-4">
+      {confirmDialog}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-muted-foreground text-sm">
           Kulcs–érték párok a projekthez (pl. banki adatok, API kulcsok). Többsoros értékhez

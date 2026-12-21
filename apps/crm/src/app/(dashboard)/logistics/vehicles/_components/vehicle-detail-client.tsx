@@ -36,9 +36,7 @@ function ComplianceAlert({ label, dueDate }: { label: string; dueDate?: string }
 
   return (
     <p
-      className={
-        isOverdue ? 'text-sm font-medium text-red-600' : 'text-sm font-medium text-amber-700'
-      }
+      className={isOverdue ? 'text-danger text-sm font-medium' : 'text-warning text-sm font-medium'}
     >
       {label}: {formatDueDate(dueDate)}
       {isOverdue ? ' (lejárt)' : ` (${days} nap múlva)`}
@@ -124,9 +122,11 @@ function OverviewTab({
       </Card>
 
       {warnings.length > 0 && (
-        <Card className="border-amber-200 lg:col-span-2">
+        <Card className="border-warning-border lg:col-span-2">
           <CardHeader>
-            <CardTitle className="text-base text-amber-800">Közelgő lejáratok</CardTitle>
+            <CardTitle className="text-warning-soft-foreground text-base">
+              Közelgő lejáratok
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="space-y-2 text-sm">

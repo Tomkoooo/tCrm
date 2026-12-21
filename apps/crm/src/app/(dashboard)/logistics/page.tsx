@@ -99,9 +99,9 @@ export default async function LogisticsPage() {
       </div>
 
       {complianceWarnings.length > 0 && (
-        <Card className="border-amber-200">
+        <Card className="border-warning-border">
           <CardHeader className="pb-2">
-            <CardTitle className="text-base text-amber-800">
+            <CardTitle className="text-warning-soft-foreground text-base">
               Jármű figyelmeztetések (30 nap)
             </CardTitle>
           </CardHeader>
@@ -128,8 +128,8 @@ export default async function LogisticsPage() {
                   <span
                     className={
                       warning.isOverdue
-                        ? 'shrink-0 font-medium text-red-600'
-                        : 'shrink-0 font-medium text-amber-700'
+                        ? 'text-danger shrink-0 font-medium'
+                        : 'text-warning shrink-0 font-medium'
                     }
                   >
                     {warning.isOverdue ? 'Lejárt' : `${warning.daysUntilDue} nap múlva`}
@@ -196,7 +196,7 @@ export default async function LogisticsPage() {
                       {s.eventName}
                       <span className="text-muted-foreground block text-xs">{s.siteAddress}</span>
                     </span>
-                    <span className="shrink-0 font-medium text-amber-700">{s.totalLost} db</span>
+                    <span className="text-warning shrink-0 font-medium">{s.totalLost} db</span>
                   </li>
                 ))}
               </ul>
@@ -216,7 +216,7 @@ export default async function LogisticsPage() {
                 {kpi.topEmployeesByLoss.map((d) => (
                   <li key={d.employeeId} className="flex justify-between gap-2 border-b pb-2">
                     <span>{employeeNameMap.get(d.employeeId) ?? d.employeeId}</span>
-                    <span className="shrink-0 font-medium text-amber-700">{d.totalLost} db</span>
+                    <span className="text-warning shrink-0 font-medium">{d.totalLost} db</span>
                   </li>
                 ))}
               </ul>

@@ -28,7 +28,7 @@ function CompanyForm({ company, onSuccess }: { company?: CompanyRow; onSuccess?:
     <form action={action} className="flex flex-col gap-3">
       {company ? <input type="hidden" name="id" value={company._id} /> : null}
       {state.message ? (
-        <p className={state.success ? 'text-sm text-green-700' : 'text-sm text-red-600'}>
+        <p className={state.success ? 'text-success text-sm' : 'text-danger text-sm'}>
           {state.message}
         </p>
       ) : null}

@@ -1,11 +1,12 @@
 'use client';
 
+import { toast } from 'sonner';
 import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { deleteCategoryAction } from '../actions';
 import { EditCategoryForm } from './edit-category-form';
-import { Button } from '@crm/ui';
+import { Button, useConfirm } from '@crm/ui';
 
 type ParentOption = { _id: string; label: string; level: number };
 
@@ -26,10 +27,12 @@ export function CategoryRowActions({
   parents: ParentOption[];
 }) {
   const router = useRouter();
+  const { confirm, confirmDialog } = useConfirm();
   const [pending, startTransition] = useTransition();
 
   return (
     <div className="flex flex-col items-end gap-2">
+      {confirmDialog}
       <div className="flex gap-2">
         <EditCategoryForm
           category={{
@@ -49,11 +52,16 @@ export function CategoryRowActions({
           variant="ghost"
           loading={pending}
           disabled={pending}
-          onClick={() => {
-            if (!confirm(`Törli a(z) „${category.slug}” kategóriát?`)) return;
+          onClick={async () => {
+            const ok = await confirm({
+              title: `Törli a(z) „${category.slug}” kategóriát?`,
+              confirmLabel: 'Törlés',
+              destructive: true,
+            });
+            if (!ok) return;
             startTransition(async () => {
               const result = await deleteCategoryAction(String(category._id));
-              if (!result.success) alert(result.message);
+              if (!result.success) toast.error(result.message);
               router.refresh();
             });
           }}

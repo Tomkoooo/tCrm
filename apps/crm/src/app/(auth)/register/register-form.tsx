@@ -49,7 +49,7 @@ export function RegisterForm() {
               <p
                 className={
                   state.message.includes('létrehozva')
-                    ? 'text-sm text-green-600'
+                    ? 'text-success text-sm'
                     : 'text-destructive text-sm'
                 }
               >

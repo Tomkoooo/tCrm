@@ -180,3 +180,4 @@ export {
   type SearchSelectChangeEvent,
   type SearchMultiSelectProps,
 } from './components/search-select';
+export { useConfirm, type ConfirmOptions } from './components/confirm-dialog';

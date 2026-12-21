@@ -74,7 +74,7 @@ export function InviteAcceptForm({
             {state.success === false && state.message && (
               <p className="text-destructive text-sm">{state.message}</p>
             )}
-            {state.success && <p className="text-sm text-green-600">{state.message}</p>}
+            {state.success && <p className="text-success text-sm">{state.message}</p>}
             <div className="flex flex-col gap-2">
               <Label>Név</Label>
               <Input value={name} readOnly disabled className="bg-muted" />

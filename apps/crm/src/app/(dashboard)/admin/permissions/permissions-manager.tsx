@@ -121,7 +121,7 @@ function RolePermissionsCard({
                 type="submit"
                 variant="outline"
                 size="sm"
-                className="border-red-500 text-red-500 hover:bg-red-500 hover:text-white"
+                className="border-danger text-danger hover:bg-danger hover:text-danger-foreground"
               >
                 Törlés
               </Button>
@@ -219,7 +219,7 @@ export function PermissionsManager({
               <p className="text-destructive text-sm">{createState.message}</p>
             )}
             {createState.success && createState.message && (
-              <p className="text-sm text-green-600">{createState.message}</p>
+              <p className="text-success text-sm">{createState.message}</p>
             )}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="flex flex-col gap-2">

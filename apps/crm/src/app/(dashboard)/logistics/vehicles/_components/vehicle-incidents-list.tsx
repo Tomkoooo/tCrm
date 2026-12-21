@@ -14,8 +14,8 @@ function IncidentStatusBadge({ status }: { status: 'reported' | 'fixed' }) {
     <span
       className={
         status === 'fixed'
-          ? 'rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800'
-          : 'rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800'
+          ? 'bg-success-soft text-success-soft-foreground rounded-full px-2 py-0.5 text-xs font-medium'
+          : 'bg-warning-soft text-warning-soft-foreground rounded-full px-2 py-0.5 text-xs font-medium'
       }
     >
       {status === 'fixed' ? 'Lezárva' : 'Nyitott'}

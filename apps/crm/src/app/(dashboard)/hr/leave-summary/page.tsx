@@ -136,9 +136,7 @@ export default async function LeaveSummaryPage({
                             </div>
                           ) : null}
                           {cell.sickLabel ? (
-                            <div className="text-amber-700 dark:text-amber-400">
-                              B: {cell.sickLabel}
-                            </div>
+                            <div className="text-warning">B: {cell.sickLabel}</div>
                           ) : null}
                         </td>
                       );

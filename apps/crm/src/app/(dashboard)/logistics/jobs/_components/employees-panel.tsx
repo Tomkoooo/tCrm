@@ -71,7 +71,7 @@ export function EmployeesPanel({
       <input type="hidden" name="crewEmployeeIdsJson" value={JSON.stringify(crewIds)} />
       <input type="hidden" name="vehicleId" value={vehicle} />
       {state.message && (
-        <p className={state.success ? 'text-sm text-green-700' : 'text-sm text-red-600'}>
+        <p className={state.success ? 'text-success text-sm' : 'text-danger text-sm'}>
           {state.message}
         </p>
       )}

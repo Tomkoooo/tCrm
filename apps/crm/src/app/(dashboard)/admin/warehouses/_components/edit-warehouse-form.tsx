@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 
 import { deleteWarehouseAction, updateWarehouseAction, type WarehouseFormState } from '../actions';
 import { WarehouseStaffSelect } from './warehouse-staff-select';
-import { Button, Input, Label } from '@crm/ui';
+import { Button, Input, Label, useConfirm } from '@crm/ui';
 
 const initial: WarehouseFormState = { success: false };
 
@@ -36,8 +36,17 @@ export function EditWarehouseForm({
     }
   }, [state, router]);
 
+  const { confirm, confirmDialog } = useConfirm();
+
   const onDelete = async () => {
-    if (!confirm('Biztosan törli ezt a raktárat?')) return;
+    if (
+      !(await confirm({
+        title: 'Biztosan törli ezt a raktárat?',
+        confirmLabel: 'Törlés',
+        destructive: true,
+      }))
+    )
+      return;
     const result = await deleteWarehouseAction(id);
     if (result.success) {
       toast.success(result.message);
@@ -49,6 +58,7 @@ export function EditWarehouseForm({
 
   return (
     <div className="flex flex-col gap-4">
+      {confirmDialog}
       <form action={action} className="grid gap-4 md:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="key">Kulcs</Label>

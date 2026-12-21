@@ -32,7 +32,7 @@ export function CreateEmployeeForm({
   return (
     <form action={action} className="flex flex-col gap-4">
       {state.message && !state.success ? (
-        <p className="text-sm text-red-600" role="alert">
+        <p className="text-danger text-sm" role="alert">
           {state.message}
         </p>
       ) : null}

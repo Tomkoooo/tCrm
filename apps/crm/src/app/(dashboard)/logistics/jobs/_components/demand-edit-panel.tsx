@@ -33,7 +33,7 @@ export function DemandEditPanel({
     <form action={formAction} className="flex flex-col gap-3">
       <input type="hidden" name="demandJson" value={JSON.stringify(serializeDemand(demand))} />
       {state.message && (
-        <p className={state.success ? 'text-sm text-green-700' : 'text-sm text-red-600'}>
+        <p className={state.success ? 'text-success text-sm' : 'text-danger text-sm'}>
           {state.message}
         </p>
       )}
