@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertTriangleIcon } from 'lucide-react';
-import { Badge, Button, Checkbox, Input, Label, Textarea, cn } from '@crm/ui';
+import { Badge, Button, Checkbox, Input, Label, Textarea, cn, SearchSelect } from '@crm/ui';
 import { createSchedulePlanAction, type FormState } from '../actions';
 
 const initial: FormState = { success: false };
@@ -96,7 +96,7 @@ export function SchedulePlanCreateForm({
         <Label htmlFor="companyId">
           Cég <span className="text-red-600">*</span>
         </Label>
-        <select
+        <SearchSelect
           id="companyId"
           name="companyId"
           required
@@ -109,7 +109,7 @@ export function SchedulePlanCreateForm({
               {c.name}
             </option>
           ))}
-        </select>
+        </SearchSelect>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">

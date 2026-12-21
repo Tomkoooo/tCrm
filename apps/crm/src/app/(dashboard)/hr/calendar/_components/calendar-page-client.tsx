@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Button, EntitySheet, cn } from '@crm/ui';
+import { Button, EntitySheet, cn, SearchSelect } from '@crm/ui';
 import { HrCalendar, type HrCalendarEvent } from '../../_components/hr-calendar';
 import { RosterShiftForm } from '../../_components/roster-shift-form';
 
@@ -50,7 +50,7 @@ export function CalendarPageClient({
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1">
           <label className="text-muted-foreground text-xs">Cég</label>
-          <select
+          <SearchSelect
             className={selectClassName}
             value={companyId}
             onChange={(e) => setQuery({ companyId: e.target.value, employeeId: '' })}
@@ -60,11 +60,11 @@ export function CalendarPageClient({
                 {c.name}
               </option>
             ))}
-          </select>
+          </SearchSelect>
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-muted-foreground text-xs">Dolgozó</label>
-          <select
+          <SearchSelect
             className={selectClassName}
             value={employeeId}
             onChange={(e) => setQuery({ employeeId: e.target.value })}
@@ -76,7 +76,7 @@ export function CalendarPageClient({
                 {e.scheduleMode === 'roster' ? ' · roster' : ''}
               </option>
             ))}
-          </select>
+          </SearchSelect>
         </div>
         {canEditRoster ? (
           <Button

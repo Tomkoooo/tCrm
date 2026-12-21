@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, Input, Label, Textarea, cn } from '@crm/ui';
+import { Button, Input, Label, Textarea, cn, SearchSelect } from '@crm/ui';
 import { createEmployeeAction, type HrFormState } from '../../actions';
 
 const initial: HrFormState = { success: false };
@@ -40,7 +40,7 @@ export function CreateEmployeeForm({
         <Label htmlFor="companyId">
           Cég <span className="text-destructive">*</span>
         </Label>
-        <select
+        <SearchSelect
           id="companyId"
           name="companyId"
           className={selectClassName}
@@ -52,7 +52,7 @@ export function CreateEmployeeForm({
               {c.name}
             </option>
           ))}
-        </select>
+        </SearchSelect>
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="name">
@@ -62,7 +62,7 @@ export function CreateEmployeeForm({
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="scheduleMode">Beosztás mód</Label>
-        <select
+        <SearchSelect
           id="scheduleMode"
           name="scheduleMode"
           className={selectClassName}
@@ -70,7 +70,7 @@ export function CreateEmployeeForm({
         >
           <option value="logistics">Logisztika (feladatok)</option>
           <option value="roster">Roster (kézi műszak)</option>
-        </select>
+        </SearchSelect>
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="email">E-mail</Label>

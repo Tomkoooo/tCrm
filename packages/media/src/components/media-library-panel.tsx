@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link';
 import { ExternalLink, ImageIcon, Link2, Trash2, Upload, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button, Checkbox, FileUploadButton, Input, Label } from '@crm/ui';
+import { Button, Checkbox, FileUploadButton, Input, Label, SearchSelect } from '@crm/ui';
 import { cn } from '@crm/lib';
 import {
   fileNeedsCrop,
@@ -556,7 +556,7 @@ export function MediaLibraryPanel({
                     if (e.key === 'Enter') void loadLibrary();
                   }}
                 />
-                <select
+                <SearchSelect
                   className="border-input bg-background h-9 rounded-md border px-2 text-sm"
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)}
@@ -564,7 +564,7 @@ export function MediaLibraryPanel({
                   <option value="all">Minden típus</option>
                   <option value="file">Fájl</option>
                   <option value="link">Link</option>
-                </select>
+                </SearchSelect>
                 {mode === 'admin' && (
                   <label className="flex items-center gap-2 text-sm">
                     <Checkbox

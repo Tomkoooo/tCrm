@@ -34,7 +34,7 @@ jobs:
 
       # Unit tests + static UI guards. E2E: local preflight:e2e (see docs/rules.md).
       - name: Test
-        run: pnpm test && node scripts/verify-button-aschild.mjs && node scripts/verify-rsc-function-props.mjs
+        run: pnpm test && node scripts/verify-button-aschild.mjs && node scripts/verify-rsc-function-props.mjs && node scripts/verify-native-select.mjs
         env:
           CI: true
           AUTH_SECRET: ci-build-secret-minimum-32-characters-long

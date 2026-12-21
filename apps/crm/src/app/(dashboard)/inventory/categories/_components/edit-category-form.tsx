@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { updateCategoryAction, type CategoryFormState } from '../actions';
 import { cn } from '@/lib/utils';
 import { OptionalEnDeFields, hasEnDeContent } from '@/components/optional-en-de-fields';
-import { Button, Input, Label } from '@crm/ui';
+import { Button, Input, Label, SearchSelect } from '@crm/ui';
 
 const selectClassName = cn(
   'border-input bg-background ring-offset-background flex h-9 w-full rounded-md border px-3 py-1 text-sm shadow-xs',
@@ -67,7 +67,7 @@ export function EditCategoryForm({
       <div className="grid gap-3 md:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor={`level-${category._id}`}>Szint</Label>
-          <select
+          <SearchSelect
             id={`level-${category._id}`}
             name="level"
             className={selectClassName}
@@ -76,11 +76,11 @@ export function EditCategoryForm({
             <option value="1">1</option>
             <option value="2">2</option>
             <option value="3">3</option>
-          </select>
+          </SearchSelect>
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor={`parentId-${category._id}`}>Szülő kategória</Label>
-          <select
+          <SearchSelect
             id={`parentId-${category._id}`}
             name="parentId"
             className={selectClassName}
@@ -94,7 +94,7 @@ export function EditCategoryForm({
                   {p.label}
                 </option>
               ))}
-          </select>
+          </SearchSelect>
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor={`slug-${category._id}`}>Slug</Label>

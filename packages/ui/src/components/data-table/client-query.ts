@@ -1,4 +1,5 @@
 import type { ColumnDef, DataTableQuery } from './types';
+import { matchesTerms, searchTerms } from './text-match';
 
 function getCellValue<T>(row: T, key: string): unknown {
   return (row as Record<string, unknown>)[key];
@@ -6,7 +7,9 @@ function getCellValue<T>(row: T, key: string): unknown {
 
 function matchString(hay: unknown, needle: string): boolean {
   if (hay === null || hay === undefined) return false;
-  return String(hay).toLowerCase().includes(needle.toLowerCase());
+  // Array cells (tags, several machines…) match when any element does.
+  if (Array.isArray(hay)) return hay.some((h) => matchString(h, needle));
+  return matchesTerms(String(hay), searchTerms(needle));
 }
 
 export function applyClientQuery<T extends Record<string, unknown>>(
@@ -41,9 +44,21 @@ export function applyClientQuery<T extends Record<string, unknown>>(
         if (max !== undefined && !Number.isNaN(max) && n > max) return false;
         return true;
       }
-      if (type === 'enum') {
+      if (type === 'date') {
+        const t = new Date(String(cell ?? '')).getTime();
+        if (Number.isNaN(t)) return false;
+        const from = values[0] ? new Date(String(values[0])).getTime() : undefined;
+        const toRaw = values[1] ? new Date(String(values[1])) : undefined;
+        if (toRaw) toRaw.setHours(23, 59, 59, 999);
+        if (from !== undefined && !Number.isNaN(from) && t < from) return false;
+        if (toRaw && !Number.isNaN(toRaw.getTime()) && t > toRaw.getTime()) return false;
+        return true;
+      }
+      if (type === 'enum' || col.filterVariant === 'select') {
         const allowed = values.map(String).filter(Boolean);
-        return allowed.length === 0 || allowed.includes(String(cell ?? ''));
+        if (allowed.length === 0) return true;
+        if (Array.isArray(cell)) return cell.some((c) => allowed.includes(String(c ?? '')));
+        return allowed.includes(String(cell ?? ''));
       }
       return matchString(cell, v0);
     });
@@ -53,7 +68,10 @@ export function applyClientQuery<T extends Record<string, unknown>>(
     const q = query.search.trim();
     const searchable = columns.filter((c) => c.searchable);
     const cols = searchable.length > 0 ? searchable : columns;
-    rows = rows.filter((row) => cols.some((c) => matchString(getCellValue(row, c.key), q)));
+    const terms = searchTerms(q);
+    rows = rows.filter((row) =>
+      terms.every((t) => cols.some((c) => matchString(getCellValue(row, c.key), t)))
+    );
   }
 
   if (query.sort) {
@@ -67,7 +85,12 @@ export function applyClientQuery<T extends Record<string, unknown>>(
         if (av === bv) return 0;
         if (av === null || av === undefined) return 1;
         if (bv === null || bv === undefined) return -1;
-        const cmp = av < bv ? -1 : 1;
+        const cmp =
+          typeof av === 'string' && typeof bv === 'string'
+            ? av.localeCompare(bv, 'hu', { numeric: true })
+            : av < bv
+              ? -1
+              : 1;
         return isDesc ? -cmp : cmp;
       });
     }

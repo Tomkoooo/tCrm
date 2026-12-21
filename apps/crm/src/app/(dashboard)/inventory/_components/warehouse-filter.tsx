@@ -3,7 +3,7 @@
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 
 import { cn } from '@/lib/utils';
-import { Label } from '@crm/ui';
+import { Label, SearchSelect } from '@crm/ui';
 
 const selectClassName = cn(
   'border-input bg-background ring-offset-background flex h-9 rounded-md border px-3 py-1 text-sm shadow-xs',
@@ -35,7 +35,7 @@ export function WarehouseFilter({
   };
 
   const select = (
-    <select
+    <SearchSelect
       id="warehouse-filter"
       className={cn(selectClassName, compact ? 'min-w-[10rem]' : 'w-full min-w-[180px]')}
       value={selectedId ?? ''}
@@ -47,7 +47,7 @@ export function WarehouseFilter({
           {w.name}
         </option>
       ))}
-    </select>
+    </SearchSelect>
   );
 
   if (compact) {

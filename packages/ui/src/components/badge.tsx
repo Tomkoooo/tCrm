@@ -14,6 +14,12 @@ const badgeVariants = cva(
         destructive:
           'border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80',
         outline: 'text-foreground',
+        /* Semantic status tones — shared by DataTable badge cells and detail pages. */
+        success: 'border-success-border bg-success-soft text-success-soft-foreground',
+        warning: 'border-warning-border bg-warning-soft text-warning-soft-foreground',
+        danger: 'border-danger-border bg-danger-soft text-danger-soft-foreground',
+        info: 'border-info-border bg-info-soft text-info-soft-foreground',
+        neutral: 'border-border bg-muted text-foreground/75',
       },
     },
     defaultVariants: {

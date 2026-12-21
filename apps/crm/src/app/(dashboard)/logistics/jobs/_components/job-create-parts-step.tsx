@@ -11,6 +11,7 @@ import {
   Label,
   SearchAutocomplete,
   type SearchItem,
+  SearchSelect,
 } from '@crm/ui';
 import { productDisplayName } from '@crm/lib';
 import { searchProductsAction } from '../../../inventory/search-actions';
@@ -290,7 +291,7 @@ export function JobCreatePartsStep({
                   >
                     {line.isOptional ? 'Opcionális' : 'Kötelező'}
                   </Button>
-                  <select
+                  <SearchSelect
                     className="border-input bg-background h-8 rounded-md border px-2 text-xs"
                     value={line.warehouseId ?? ''}
                     onChange={(e) =>
@@ -311,7 +312,7 @@ export function JobCreatePartsStep({
                         {w.name}
                       </option>
                     ))}
-                  </select>
+                  </SearchSelect>
                   {!line.warehouseId ? (
                     <span className="text-destructive text-xs">Válassz raktárt</span>
                   ) : null}

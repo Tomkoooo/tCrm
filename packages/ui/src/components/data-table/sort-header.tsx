@@ -8,12 +8,15 @@ export function DataTableSortHeader({
   currentSort,
   basePath,
   queryString,
+  onSort,
 }: {
   label: string;
   sortKey: string;
   currentSort?: string;
   basePath: string;
   queryString: (overrides: Record<string, string | number | undefined>) => string;
+  /** Called with the sort the link is about to apply — lets the table remember it. */
+  onSort?: (sort: string) => void;
 }) {
   const isDesc = currentSort === `-${sortKey}`;
   const isAsc = currentSort === sortKey;
@@ -23,6 +26,7 @@ export function DataTableSortHeader({
   return (
     <Link
       href={`${basePath}?${queryString({ sort: nextSort, page: 1 })}`}
+      onClick={() => onSort?.(nextSort)}
       className={cn(
         'inline-flex items-center gap-1 hover:underline',
         (isAsc || isDesc) && 'text-foreground'

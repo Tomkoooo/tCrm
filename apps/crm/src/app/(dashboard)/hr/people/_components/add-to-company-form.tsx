@@ -3,7 +3,7 @@
 import { useActionState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { Button, Label, cn } from '@crm/ui';
+import { Button, Label, cn, SearchSelect } from '@crm/ui';
 import { addEmployeeToCompanyAction, type HrFormState } from '../../actions';
 
 const initial: HrFormState = { success: false };
@@ -30,18 +30,24 @@ export function AddToCompanyForm({
       <input type="hidden" name="sourceEmployeeId" value={sourceEmployeeId} />
       <div className="flex min-w-[12rem] flex-col gap-1">
         <Label htmlFor="targetCompanyId">Hozzáadás céghez</Label>
-        <select id="targetCompanyId" name="targetCompanyId" className={selectClassName} required>
+        <SearchSelect
+          id="targetCompanyId"
+          name="targetCompanyId"
+          className={selectClassName}
+          defaultValue={companies[0]?.id}
+          required
+        >
           {companies.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
             </option>
           ))}
-        </select>
+        </SearchSelect>
       </div>
-      <select name="scheduleMode" className={selectClassName} defaultValue="logistics">
+      <SearchSelect name="scheduleMode" className={selectClassName} defaultValue="logistics">
         <option value="logistics">Logisztika</option>
         <option value="roster">Roster</option>
-      </select>
+      </SearchSelect>
       <Button type="submit" size="sm" loading={pending}>
         Hozzáadás
       </Button>

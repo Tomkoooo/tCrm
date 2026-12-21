@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState, useEffect } from 'react';
-import { cn, Button, Input, Label, Textarea } from '@crm/ui';
+import { cn, Button, Input, Label, Textarea, SearchSelect } from '@crm/ui';
 import { saveRosterShiftAction, deleteRosterShiftAction, type HrFormState } from '../actions';
 import { formatHrDateTimeLocal } from '@crm/lib';
 import type { HrCalendarEvent } from './hr-calendar';
@@ -39,7 +39,7 @@ export function RosterShiftForm({
         ) : null}
         <div className="flex flex-col gap-2">
           <Label htmlFor="kind">Típus</Label>
-          <select
+          <SearchSelect
             id="kind"
             name="kind"
             className={selectClassName}
@@ -47,7 +47,7 @@ export function RosterShiftForm({
           >
             <option value="shift">Műszak</option>
             <option value="other">Egyéb</option>
-          </select>
+          </SearchSelect>
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="title">Cím</Label>

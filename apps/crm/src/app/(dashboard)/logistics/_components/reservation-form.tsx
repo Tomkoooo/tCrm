@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button } from '@crm/ui';
+import { Button, SearchSelect } from '@crm/ui';
 import { Input } from '@crm/ui';
 import { Label } from '@crm/ui';
 import { createReservationAction, type LogisticsFormState } from '../actions';
@@ -47,28 +47,28 @@ export function ReservationForm({
           <Label htmlFor="productId">
             Product <span className="text-red-600">*</span>
           </Label>
-          <select id="productId" name="productId" className={selectClassName} required>
+          <SearchSelect id="productId" name="productId" className={selectClassName} required>
             <option value="">Select product</option>
             {products.map((p) => (
               <option key={p._id} value={p._id}>
                 {p.name} · {p.sku}
               </option>
             ))}
-          </select>
+          </SearchSelect>
         </div>
 
         <div className="flex flex-col gap-2">
           <Label htmlFor="warehouseId">
             Warehouse <span className="text-red-600">*</span>
           </Label>
-          <select id="warehouseId" name="warehouseId" className={selectClassName} required>
+          <SearchSelect id="warehouseId" name="warehouseId" className={selectClassName} required>
             <option value="">Select warehouse</option>
             {warehouses.map((w) => (
               <option key={w._id} value={w._id}>
                 {w.name} ({w.key})
               </option>
             ))}
-          </select>
+          </SearchSelect>
         </div>
 
         <div className="flex flex-col gap-2">

@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState, useEffect, useState } from 'react';
-import { Button, Input, Label, Textarea, EntitySheet, DataTable, cn } from '@crm/ui';
+import { Button, Input, Label, Textarea, EntitySheet, DataTable, cn, SearchSelect } from '@crm/ui';
 import type { ColumnDef, DataTableQuery } from '@crm/ui';
 import { createCompanyAction, updateCompanyAction, type HrFormState } from '../../actions';
 
@@ -42,7 +42,7 @@ function CompanyForm({ company, onSuccess }: { company?: CompanyRow; onSuccess?:
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="isActive">Státusz</Label>
-        <select
+        <SearchSelect
           id="isActive"
           name="isActive"
           className={selectClassName}
@@ -50,7 +50,7 @@ function CompanyForm({ company, onSuccess }: { company?: CompanyRow; onSuccess?:
         >
           <option value="true">Aktív</option>
           <option value="false">Inaktív</option>
-        </select>
+        </SearchSelect>
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="notes">Megjegyzés</Label>

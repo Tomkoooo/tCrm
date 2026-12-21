@@ -1,7 +1,16 @@
 'use client';
 
 import { useActionState, useState } from 'react';
-import { cn, Button, Input, Label, Textarea, SearchAutocomplete, type SearchItem } from '@crm/ui';
+import {
+  cn,
+  Button,
+  Input,
+  Label,
+  Textarea,
+  SearchAutocomplete,
+  type SearchItem,
+  SearchSelect,
+} from '@crm/ui';
 import {
   updateEmployeeAction,
   searchUsersForEmployeeLinkAction,
@@ -65,7 +74,7 @@ export function EditEmployeeForm({
       ) : null}
       <div className="flex flex-col gap-2">
         <Label htmlFor="companyId">Cég</Label>
-        <select
+        <SearchSelect
           id="companyId"
           name="companyId"
           className={selectClassName}
@@ -77,7 +86,7 @@ export function EditEmployeeForm({
               {c.name}
             </option>
           ))}
-        </select>
+        </SearchSelect>
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="name">
@@ -87,7 +96,7 @@ export function EditEmployeeForm({
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="scheduleMode">Beosztás mód</Label>
-        <select
+        <SearchSelect
           id="scheduleMode"
           name="scheduleMode"
           className={selectClassName}
@@ -95,7 +104,7 @@ export function EditEmployeeForm({
         >
           <option value="logistics">Logisztika (feladatok)</option>
           <option value="roster">Roster (kézi műszak)</option>
-        </select>
+        </SearchSelect>
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="calendarColor">Naptár szín (opcionális hex)</Label>
@@ -145,7 +154,7 @@ export function EditEmployeeForm({
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="isActive">Státusz</Label>
-        <select
+        <SearchSelect
           id="isActive"
           name="isActive"
           className={selectClassName}
@@ -153,7 +162,7 @@ export function EditEmployeeForm({
         >
           <option value="true">Aktív</option>
           <option value="false">Inaktív</option>
-        </select>
+        </SearchSelect>
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="notes">Megjegyzés</Label>

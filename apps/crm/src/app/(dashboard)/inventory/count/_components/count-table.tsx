@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
-import { DataTable } from '@crm/ui';
+import { DataTable, SearchSelect } from '@crm/ui';
 import type { ColumnDef, DataTableQuery } from '@crm/ui';
 import { ProductSkuLabel } from '@/components/product-sku-label';
 import { cn } from '@/lib/utils';
@@ -106,7 +106,7 @@ export function CountTable({
             <label htmlFor="count-warehouse" className="text-muted-foreground text-sm">
               Raktár
             </label>
-            <select
+            <SearchSelect
               id="count-warehouse"
               className={selectClassName}
               value={warehouseId}
@@ -117,7 +117,7 @@ export function CountTable({
                   {w.name}
                 </option>
               ))}
-            </select>
+            </SearchSelect>
           </div>
         ) : undefined
       }

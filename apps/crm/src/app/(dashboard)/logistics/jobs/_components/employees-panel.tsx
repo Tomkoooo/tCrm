@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, Checkbox, Label } from '@crm/ui';
+import { Button, Checkbox, Label, SearchSelect } from '@crm/ui';
 import { assignEmployeesAction, type JobFormState } from '../actions';
 import { TeamMemberSelect } from './team-member-select';
 import { EmployeeSelect } from './employee-select';
@@ -105,7 +105,7 @@ export function EmployeesPanel({
       {vehicles.length > 0 && (
         <div className="flex flex-col gap-2">
           <Label htmlFor="vehicle-select">Jármű (opcionális)</Label>
-          <select
+          <SearchSelect
             id="vehicle-select"
             className="border-input bg-background h-9 rounded-md border px-3 text-sm"
             value={vehicle}
@@ -117,7 +117,7 @@ export function EmployeesPanel({
                 {v.name} ({v.plateNumber})
               </option>
             ))}
-          </select>
+          </SearchSelect>
         </div>
       )}
       <Button type="submit" size="sm" disabled={pending || !pickup}>

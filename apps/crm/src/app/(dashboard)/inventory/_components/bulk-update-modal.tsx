@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { bulkUpdateProductsAction } from '../actions';
 import { searchSuppliersAction } from '../search-actions';
-import { Button, Checkbox, Input, Label, SearchAutocomplete } from '@crm/ui';
+import { Button, Checkbox, Input, Label, SearchAutocomplete, SearchSelect } from '@crm/ui';
 import type { SearchItem } from '@crm/ui';
 
 const selectClassName = cn(
@@ -144,7 +144,7 @@ export function BulkUpdateModal({
         <div className="mt-4 flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="bulk-operation">Művelet</Label>
-            <select
+            <SearchSelect
               id="bulk-operation"
               className={selectClassName}
               value={operationType}
@@ -155,7 +155,7 @@ export function BulkUpdateModal({
                   {OPERATION_LABELS[key]}
                 </option>
               ))}
-            </select>
+            </SearchSelect>
           </div>
 
           {operationType === 'assignSupplier' && (
@@ -181,7 +181,7 @@ export function BulkUpdateModal({
             <>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="bulk-stock-wh">Raktár</Label>
-                <select
+                <SearchSelect
                   id="bulk-stock-wh"
                   className={selectClassName}
                   value={stockWarehouseKey}
@@ -193,12 +193,12 @@ export function BulkUpdateModal({
                       {w.label} ({w.key})
                     </option>
                   ))}
-                </select>
+                </SearchSelect>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="bulk-stock-mode">Mód</Label>
-                  <select
+                  <SearchSelect
                     id="bulk-stock-mode"
                     className={selectClassName}
                     value={stockMode}
@@ -206,7 +206,7 @@ export function BulkUpdateModal({
                   >
                     <option value="set">Beállítás (abszolút)</option>
                     <option value="add">Növelés / csökkentés</option>
-                  </select>
+                  </SearchSelect>
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="bulk-stock-qty">Mennyiség (db)</Label>

@@ -24,6 +24,7 @@ import {
   Label,
   Textarea,
   cn,
+  SearchSelect,
 } from '@crm/ui';
 import {
   deleteSchedulePlanAction,
@@ -638,20 +639,20 @@ function FillSheet({
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
           <Label>Mit töltünk ki?</Label>
-          <select
+          <SearchSelect
             className={selectClassName}
             value={scope}
             onChange={(e) => setScope(e.target.value as 'employee' | 'day')}
           >
             <option value="employee">Egy dolgozó teljes oszlopa</option>
             <option value="day">Egy nap minden dolgozója</option>
-          </select>
+          </SearchSelect>
         </div>
 
         {scope === 'employee' ? (
           <div className="flex flex-col gap-2">
             <Label htmlFor="fill-employee">Dolgozó</Label>
-            <select
+            <SearchSelect
               id="fill-employee"
               className={selectClassName}
               value={employeeId}
@@ -662,12 +663,12 @@ function FillSheet({
                   {e.name}
                 </option>
               ))}
-            </select>
+            </SearchSelect>
           </div>
         ) : (
           <div className="flex flex-col gap-2">
             <Label htmlFor="fill-day">Nap</Label>
-            <select
+            <SearchSelect
               id="fill-day"
               className={selectClassName}
               value={dayKey}
@@ -678,7 +679,7 @@ function FillSheet({
                   {d} · {dayParts(d).weekday}
                 </option>
               ))}
-            </select>
+            </SearchSelect>
           </div>
         )}
 

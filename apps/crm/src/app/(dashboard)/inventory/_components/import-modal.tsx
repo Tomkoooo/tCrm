@@ -14,7 +14,7 @@ import {
   type ImportState,
 } from '../import-actions';
 import { searchSuppliersAction } from '../search-actions';
-import { Button, Checkbox, Input, Label, SearchAutocomplete } from '@crm/ui';
+import { Button, Checkbox, Input, Label, SearchAutocomplete, SearchSelect } from '@crm/ui';
 import type { SearchItem } from '@crm/ui';
 
 type ImportColumnMap = Partial<Record<string, string | null>>;
@@ -280,7 +280,7 @@ export function ImportModal({ open, onOpenChange }: ImportModalProps) {
           {sheetNames.length > 1 && (
             <div className="flex flex-col gap-2">
               <Label htmlFor="import-sheet">Munkalap</Label>
-              <select
+              <SearchSelect
                 id="import-sheet"
                 className={selectClassName}
                 value={sheetName}
@@ -291,7 +291,7 @@ export function ImportModal({ open, onOpenChange }: ImportModalProps) {
                     {name}
                   </option>
                 ))}
-              </select>
+              </SearchSelect>
             </div>
           )}
 
@@ -328,7 +328,7 @@ export function ImportModal({ open, onOpenChange }: ImportModalProps) {
                       <p className="text-sm">{field.label}</p>
                       {field.hint && <p className="text-muted-foreground text-xs">{field.hint}</p>}
                     </div>
-                    <select
+                    <SearchSelect
                       className={selectClassName}
                       value={columnMap[field.key as keyof ImportColumnMap] ?? ''}
                       onChange={(e) =>
@@ -343,7 +343,7 @@ export function ImportModal({ open, onOpenChange }: ImportModalProps) {
                           {h || '— nincs —'}
                         </option>
                       ))}
-                    </select>
+                    </SearchSelect>
                   </div>
                 ))}
               </div>
@@ -458,7 +458,7 @@ export function ImportModal({ open, onOpenChange }: ImportModalProps) {
             </div>
             {isMerge && (
               <>
-                <select
+                <SearchSelect
                   className={selectClassName}
                   value={matchKey}
                   onChange={(e) => setMatchKey(e.target.value as 'sku' | 'supplierSku' | 'ean')}
@@ -466,7 +466,7 @@ export function ImportModal({ open, onOpenChange }: ImportModalProps) {
                   <option value="sku">CRM SKU</option>
                   <option value="supplierSku">Beszállítói SKU</option>
                   <option value="ean">EAN</option>
-                </select>
+                </SearchSelect>
                 <label className="flex items-center gap-2 text-sm">
                   <Checkbox
                     checked={mergeSelective}

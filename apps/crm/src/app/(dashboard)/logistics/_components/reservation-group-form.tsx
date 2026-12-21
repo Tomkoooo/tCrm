@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { Button } from '@crm/ui';
+import { Button, SearchSelect } from '@crm/ui';
 import { Input } from '@crm/ui';
 import { Label } from '@crm/ui';
 import { SearchAutocomplete, type SearchItem } from '@crm/ui';
@@ -129,7 +129,7 @@ export function ReservationGroupForm({
       <div className="grid gap-4 md:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="warehouseId">Raktár</Label>
-          <select
+          <SearchSelect
             id="warehouseId"
             className={selectClassName}
             value={warehouseId}
@@ -140,11 +140,11 @@ export function ReservationGroupForm({
                 {w.name} ({w.key})
               </option>
             ))}
-          </select>
+          </SearchSelect>
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="sourceType">Forrás típusa</Label>
-          <select
+          <SearchSelect
             id="sourceType"
             className={selectClassName}
             value={sourceType}
@@ -153,7 +153,7 @@ export function ReservationGroupForm({
             <option value="manual">Kézi</option>
             <option value="order">Megrendelés</option>
             <option value="build">Összeszerelés</option>
-          </select>
+          </SearchSelect>
         </div>
         <div className="flex flex-col gap-2 md:col-span-2">
           <Label htmlFor="sourceRef">Hivatkozás</Label>

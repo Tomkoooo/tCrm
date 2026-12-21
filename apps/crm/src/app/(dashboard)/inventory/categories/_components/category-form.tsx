@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 
 import { createCategoryAction, type CategoryFormState } from '../actions';
 import { cn } from '@/lib/utils';
-import { Button, Input, Label } from '@crm/ui';
+import { Button, Input, Label, SearchSelect } from '@crm/ui';
 
 const initial: CategoryFormState = { success: false };
 
@@ -35,22 +35,22 @@ export function CreateCategoryForm({ parents }: { parents: ParentOption[] }) {
     <form action={action} className="grid gap-4 md:grid-cols-2">
       <div className="flex flex-col gap-2">
         <Label htmlFor="level">Szint</Label>
-        <select id="level" name="level" className={selectClassName} defaultValue="1">
+        <SearchSelect id="level" name="level" className={selectClassName} defaultValue="1">
           <option value="1">1</option>
           <option value="2">2</option>
           <option value="3">3</option>
-        </select>
+        </SearchSelect>
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="parentId">Szülő kategória</Label>
-        <select id="parentId" name="parentId" className={selectClassName} defaultValue="">
+        <SearchSelect id="parentId" name="parentId" className={selectClassName} defaultValue="">
           <option value="">— nincs —</option>
           {parents.map((p) => (
             <option key={p._id} value={p._id}>
               {p.label}
             </option>
           ))}
-        </select>
+        </SearchSelect>
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="slug">Slug</Label>

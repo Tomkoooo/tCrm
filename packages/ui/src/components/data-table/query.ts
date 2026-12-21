@@ -1,5 +1,20 @@
 import { parsePagination } from '@crm/lib/utils';
 import type { ColumnDef, DataTableQuery } from './types';
+import { searchTerms, termRegexSource } from './text-match';
+
+/** Selectable "hány sor legyen egy oldalon" values, offered by the pagination bar. */
+export const DATA_TABLE_PAGE_SIZES = [10, 25, 50, 100, 250] as const;
+
+/** Upper bound for `pageSize`, both in the URL and in the Mongo `limit` — the largest option
+ * above. Raised past `@crm/lib`'s default 100 so a whole small fleet fits on one page. */
+export const MAX_DATA_TABLE_PAGE_SIZE = DATA_TABLE_PAGE_SIZES[DATA_TABLE_PAGE_SIZES.length - 1];
+
+export const DEFAULT_DATA_TABLE_PAGE_SIZE = DATA_TABLE_PAGE_SIZES[0];
+
+/** URL param of a table's full export (`__export=<tableId>`): the page renders every matching row
+ * (up to `EXPORT_MAX_ROWS`) in a hidden frame, which hands them to the table that asked. */
+export const DATA_TABLE_EXPORT_PARAM = '__export';
+export const EXPORT_MAX_ROWS = 10_000;
 
 export function parseDataTableQuery(
   searchParams: URLSearchParams | Record<string, string | string[] | undefined>
@@ -17,7 +32,15 @@ export function parseDataTableQuery(
   const sort = (get('sort') ?? '').trim() || undefined;
 
   const page = Math.max(1, parseInt(get('page') ?? '1', 10) || 1);
-  const pageSize = Math.min(100, Math.max(1, parseInt(get('pageSize') ?? '10', 10) || 10));
+  const exportAll = Boolean(get(DATA_TABLE_EXPORT_PARAM));
+  const pageSize = Math.min(
+    exportAll ? EXPORT_MAX_ROWS : MAX_DATA_TABLE_PAGE_SIZE,
+    Math.max(
+      1,
+      parseInt(get('pageSize') ?? String(DEFAULT_DATA_TABLE_PAGE_SIZE), 10) ||
+        DEFAULT_DATA_TABLE_PAGE_SIZE
+    )
+  );
 
   const filters: Record<string, string | string[]> = {};
 
@@ -38,11 +61,27 @@ export function parseDataTableQuery(
     }
   }
 
-  return { search, sort, page, pageSize, filters };
+  return { search, sort, page, pageSize, filters, ...(exportAll ? { exportAll } : {}) };
 }
 
-function escapeRegex(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/**
+ * Client-mode query: the URL wins only for what it actually carries, so the `defaults` passed by
+ * the page (sort, page size) apply until the user changes them. Filters always come from the URL.
+ */
+export function resolveClientDataTableQuery(
+  defaults: DataTableQuery,
+  searchParams: URLSearchParams
+): DataTableQuery {
+  const url = parseDataTableQuery(searchParams);
+  return {
+    search: searchParams.has('search') ? url.search : defaults.search,
+    sort: searchParams.has('sort') ? url.sort : defaults.sort,
+    page: searchParams.has('page') ? url.page : (defaults.page ?? 1),
+    pageSize: searchParams.has('pageSize')
+      ? url.pageSize
+      : Math.min(MAX_DATA_TABLE_PAGE_SIZE, defaults.pageSize ?? DEFAULT_DATA_TABLE_PAGE_SIZE),
+    filters: url.filters,
+  };
 }
 
 function mongoField<T>(col: ColumnDef<T>): string {
@@ -54,8 +93,15 @@ export function buildDataTableMongoQuery<T>(
   columns: Array<ColumnDef<T>>
 ): { filter: Record<string, unknown>; sort: Record<string, 1 | -1>; skip: number; limit: number } {
   const { pageSize, skip } = parsePagination(
-    { page: String(query.page ?? 1), pageSize: String(query.pageSize ?? 10) },
-    { page: 1, pageSize: 10 }
+    {
+      page: String(query.page ?? 1),
+      pageSize: String(query.pageSize ?? DEFAULT_DATA_TABLE_PAGE_SIZE),
+    },
+    {
+      page: 1,
+      pageSize: DEFAULT_DATA_TABLE_PAGE_SIZE,
+      maxPageSize: query.exportAll ? EXPORT_MAX_ROWS : MAX_DATA_TABLE_PAGE_SIZE,
+    }
   );
 
   const filter: Record<string, unknown> = {};
@@ -64,7 +110,7 @@ export function buildDataTableMongoQuery<T>(
   const filters = query.filters ?? {};
   for (const [key, raw] of Object.entries(filters)) {
     const col = columns.find((c) => c.key === key);
-    if (!col || !col.filterable) continue;
+    if (!col || !col.filterable || col.computed) continue;
 
     const type = col.type ?? 'string';
     const values = Array.isArray(raw) ? raw : [raw];
@@ -88,7 +134,21 @@ export function buildDataTableMongoQuery<T>(
       continue;
     }
 
-    if (type === 'enum') {
+    if (type === 'date') {
+      const from = values[0] ? new Date(String(values[0])) : undefined;
+      const to = values[1] ? new Date(String(values[1])) : undefined;
+      const range: Record<string, Date> = {};
+      if (from && !Number.isNaN(from.getTime())) range.$gte = from;
+      if (to && !Number.isNaN(to.getTime())) {
+        // inclusive end day
+        to.setHours(23, 59, 59, 999);
+        range.$lte = to;
+      }
+      if (Object.keys(range).length > 0) filter[field] = range;
+      continue;
+    }
+
+    if (type === 'enum' || col.filterVariant === 'select') {
       const cleaned = values.map((v) => String(v)).filter(Boolean);
       if (cleaned.length === 1) filter[field] = cleaned[0];
       else if (cleaned.length > 1) filter[field] = { $in: cleaned };
@@ -96,18 +156,28 @@ export function buildDataTableMongoQuery<T>(
     }
 
     // string default
-    const v = String(values[0] ?? '').trim();
-    if (v) filter[field] = { $regex: escapeRegex(v), $options: 'i' };
+    const terms = searchTerms(String(values[0] ?? ''));
+    if (terms.length === 1) filter[field] = { $regex: termRegexSource(terms[0]!), $options: 'i' };
+    else if (terms.length > 1) {
+      // Several terms: every one has to occur in the field, in any order.
+      const and = terms.map((t) => ({ [field]: { $regex: termRegexSource(t), $options: 'i' } }));
+      filter.$and = [...((filter.$and as unknown[]) ?? []), ...and];
+    }
   }
 
   // Search: $text if available, else regex across searchable columns
   if (query.search) {
     const searchable = columns.filter((c) => c.searchable);
+    const terms = searchTerms(query.search);
     if (searchable.length > 0) {
-      const or = searchable.map((c) => ({
-        [mongoField(c)]: { $regex: escapeRegex(query.search!), $options: 'i' },
+      // Each term must match some searchable column; different terms may match different ones
+      // ("086 hunga" = DMS-szám + partner).
+      const ands = terms.map((t) => ({
+        $or: searchable.map((c) => ({
+          [mongoField(c)]: { $regex: termRegexSource(t), $options: 'i' },
+        })),
       }));
-      filter.$and = filter.$and ? [...(filter.$and as unknown[]), { $or: or }] : [{ $or: or }];
+      if (ands.length > 0) filter.$and = [...((filter.$and as unknown[]) ?? []), ...ands];
     } else {
       filter.$text = { $search: query.search };
     }

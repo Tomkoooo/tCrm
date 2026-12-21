@@ -11,9 +11,12 @@ export interface PaginationMeta {
   totalPages: number;
 }
 
+/** Hard upper bound for `pageSize` when the caller does not raise it via `maxPageSize`. */
+export const DEFAULT_MAX_PAGE_SIZE = 100;
+
 export function parsePagination(
   searchParams: URLSearchParams | Record<string, string | undefined>,
-  defaults: { page?: number; pageSize?: number } = {}
+  defaults: { page?: number; pageSize?: number; maxPageSize?: number } = {}
 ): PaginationParams {
   const get = (key: string): string | undefined => {
     if (searchParams instanceof URLSearchParams) {
@@ -24,7 +27,7 @@ export function parsePagination(
 
   const page = Math.max(1, parseInt(get('page') ?? String(defaults.page ?? 1), 10) || 1);
   const pageSize = Math.min(
-    100,
+    defaults.maxPageSize ?? DEFAULT_MAX_PAGE_SIZE,
     Math.max(1, parseInt(get('pageSize') ?? String(defaults.pageSize ?? 10), 10) || 10)
   );
 

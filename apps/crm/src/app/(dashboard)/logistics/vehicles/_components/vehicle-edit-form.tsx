@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { Button } from '@crm/ui';
+import { Button, SearchSelect } from '@crm/ui';
 import { Input } from '@crm/ui';
 import { Label } from '@crm/ui';
 import { MediaSelector } from '@/components/media/media-selector';
@@ -103,7 +103,7 @@ export function EditVehicleForm({
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="companyId">Tulajdonos cég</Label>
-          <select
+          <SearchSelect
             id="companyId"
             name="companyId"
             className="border-input bg-background flex h-9 w-full rounded-md border px-3 text-sm"
@@ -115,7 +115,7 @@ export function EditVehicleForm({
                 {company.name}
               </option>
             ))}
-          </select>
+          </SearchSelect>
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="lengthMm">Raktér hossz (mm)</Label>

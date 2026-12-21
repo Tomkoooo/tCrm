@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, Input, Label, Textarea, cn } from '@crm/ui';
+import { Button, Input, Label, Textarea, cn, SearchSelect } from '@crm/ui';
 import { returnCheckInAction, type JobFormState } from '../actions';
 import { PickupLineWorkflowRow, type PickupBomComponentView } from './pickup-lines-list';
 
@@ -109,7 +109,7 @@ export function ReturnCheckInForm({
                 </div>
                 <div className="flex min-w-40 flex-1 flex-col gap-1">
                   <Label className="text-xs">Cél raktár</Label>
-                  <select
+                  <SearchSelect
                     className={selectClassName}
                     value={v?.warehouseId ?? ''}
                     onChange={(e) =>
@@ -124,7 +124,7 @@ export function ReturnCheckInForm({
                         {w.name}
                       </option>
                     ))}
-                  </select>
+                  </SearchSelect>
                 </div>
               </div>
             </PickupLineWorkflowRow>

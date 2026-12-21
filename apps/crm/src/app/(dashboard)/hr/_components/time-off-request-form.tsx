@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState, useEffect } from 'react';
-import { cn, Button, Input, Label, Textarea } from '@crm/ui';
+import { cn, Button, Input, Label, Textarea, SearchSelect } from '@crm/ui';
 import { requestTimeOffAction, type HrFormState } from '../actions';
 
 const initial: HrFormState = { success: false };
@@ -49,22 +49,28 @@ export function TimeOffRequestForm({
           <Label htmlFor="employeeId">
             Dolgozó <span className="text-destructive">*</span>
           </Label>
-          <select id="employeeId" name="employeeId" className={selectClassName} required>
+          <SearchSelect id="employeeId" name="employeeId" className={selectClassName} required>
             <option value="">Válassz…</option>
             {employeeOptions.map((e) => (
               <option key={e.id} value={e.id}>
                 {e.name}
               </option>
             ))}
-          </select>
+          </SearchSelect>
         </div>
       ) : null}
       <div className="flex flex-col gap-2">
         <Label htmlFor="type">Típus</Label>
-        <select id="type" name="type" className={selectClassName} defaultValue="leave" required>
+        <SearchSelect
+          id="type"
+          name="type"
+          className={selectClassName}
+          defaultValue="leave"
+          required
+        >
           <option value="leave">Szabadság</option>
           <option value="sick">Betegszabadság</option>
-        </select>
+        </SearchSelect>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">

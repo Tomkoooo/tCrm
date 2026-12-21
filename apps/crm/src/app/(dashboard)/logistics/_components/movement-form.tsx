@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button } from '@crm/ui';
+import { Button, SearchSelect } from '@crm/ui';
 import { Input } from '@crm/ui';
 import { Label } from '@crm/ui';
 import { SearchAutocomplete, type SearchItem } from '@crm/ui';
@@ -77,7 +77,7 @@ export function MovementForm({
         {(type === 'pick' || type === 'transfer') && (
           <div className="flex flex-col gap-2">
             <Label htmlFor="fromWarehouseId">Forrás raktár</Label>
-            <select
+            <SearchSelect
               id="fromWarehouseId"
               name="fromWarehouseId"
               className={selectClassName}
@@ -90,14 +90,14 @@ export function MovementForm({
                   {w.name} ({w.key})
                 </option>
               ))}
-            </select>
+            </SearchSelect>
           </div>
         )}
 
         {(type === 'grn' || type === 'transfer' || type === 'return') && (
           <div className="flex flex-col gap-2">
             <Label htmlFor="toWarehouseId">Cél raktár</Label>
-            <select
+            <SearchSelect
               id="toWarehouseId"
               name="toWarehouseId"
               className={selectClassName}
@@ -110,7 +110,7 @@ export function MovementForm({
                   {w.name} ({w.key})
                 </option>
               ))}
-            </select>
+            </SearchSelect>
           </div>
         )}
 

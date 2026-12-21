@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 
 import { cn } from '@/lib/utils';
 import type { CategoryOption } from '@/lib/inventory/category-options';
-import { Button, Input, Label } from '@crm/ui';
+import { Button, Input, Label, SearchSelect } from '@crm/ui';
 import { formatProductSkuLine } from '@crm/lib';
 
 import { quickCreateProductAction, type QuickProductFormState } from '../quick-actions';
@@ -90,7 +90,7 @@ export function QuickProductForm({
             a felvétel előtt.
           </p>
         ) : (
-          <select
+          <SearchSelect
             key={`cat-${formKey}`}
             id="quick-category"
             name="crm_category_slug"
@@ -106,7 +106,7 @@ export function QuickProductForm({
                 {c.label}
               </option>
             ))}
-          </select>
+          </SearchSelect>
         )}
       </div>
 
@@ -115,7 +115,7 @@ export function QuickProductForm({
       ) : warehouses.length > 0 ? (
         <div className="flex flex-col gap-2">
           <Label htmlFor="quick-warehouse">Raktár (opcionális)</Label>
-          <select
+          <SearchSelect
             key={`wh-${formKey}`}
             id="quick-warehouse"
             name="warehouseId"
@@ -128,7 +128,7 @@ export function QuickProductForm({
                 {w.name}
               </option>
             ))}
-          </select>
+          </SearchSelect>
         </div>
       ) : null}
 

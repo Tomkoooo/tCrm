@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 
 import { cn } from '@/lib/utils';
-import { Button, Label } from '@crm/ui';
+import { Button, Label, SearchSelect } from '@crm/ui';
 
 const selectClassName = cn(
   'border-input bg-background flex h-9 w-full rounded-md border px-3 py-1 text-sm shadow-xs',
@@ -167,7 +167,7 @@ export function ExportModal({
           {canViewAllProducts && (
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="export-availability">Elérhetőség</Label>
-              <select
+              <SearchSelect
                 id="export-availability"
                 className={selectClassName}
                 value={availability}
@@ -175,7 +175,7 @@ export function ExportModal({
               >
                 <option value="active">Csak aktív termékek</option>
                 <option value="all">Aktív és inaktív is</option>
-              </select>
+              </SearchSelect>
             </div>
           )}
 

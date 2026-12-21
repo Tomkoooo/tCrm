@@ -5,6 +5,11 @@ export { DataTableRoot } from './components/data-table/data-table-root';
 export type {
   ColumnDef,
   ColumnType,
+  BadgeTone,
+  RowIssue,
+  BulkActionResult,
+  BulkActionOption,
+  DataTableBulkAction,
   DataTableQuery,
   DataTableProps,
   DataTableMode,
@@ -12,8 +17,45 @@ export type {
   DataTableVariant,
   DataTableRowDetail,
 } from './components/data-table/types';
-export { parseDataTableQuery, buildDataTableMongoQuery } from './components/data-table/query';
+export { BULK_CLEAR_VALUE } from './components/data-table/bulk-actions';
+export {
+  parseDataTableQuery,
+  buildDataTableMongoQuery,
+  resolveClientDataTableQuery,
+  DATA_TABLE_PAGE_SIZES,
+  DEFAULT_DATA_TABLE_PAGE_SIZE,
+  MAX_DATA_TABLE_PAGE_SIZE,
+  DATA_TABLE_EXPORT_PARAM,
+  EXPORT_MAX_ROWS,
+} from './components/data-table/query';
+export { ExportMenu, type ExportMenuProps } from './components/export/export-menu';
+export {
+  ElementExportMenu,
+  type ElementExportMenuProps,
+} from './components/export/element-export-menu';
+export {
+  exportCellValue,
+  exportFileName,
+  nodeText,
+  type ExportCell,
+  type ExportTable,
+} from './components/export/export-values';
+export { buildXlsx, downloadFile, XLSX_MIME } from './components/export/xlsx';
+export { printDocument, tableHtml } from './components/export/print';
+export {
+  chartExportProps,
+  extractElementTables,
+  elementTitle,
+  printElement,
+} from './components/export/page-export';
 export { applyClientQuery } from './components/data-table/client-query';
+export {
+  rememberedListHref,
+  rememberListQuery,
+  recallListQuery,
+  restoredListSearch,
+} from './components/data-table/list-memory';
+export { ListBackLink, useRememberedListHref } from './components/data-table/list-back-link';
 export {
   getTablePreferences,
   setTablePreferences,
@@ -21,6 +63,7 @@ export {
   getFactoryDefaultVisibleColumns,
   getHideableColumns,
   columnPickerLabel,
+  type TablePreferences,
 } from './components/data-table/preferences';
 export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from './components/tooltip';
 export { EntitySheet } from './components/entity-sheet';
@@ -58,6 +101,8 @@ export {
 } from './components/card';
 export { Checkbox } from './components/checkbox';
 export { Collapsible, CollapsibleTrigger, CollapsibleContent } from './components/collapsible';
+export { Combobox, type ComboboxOption, type ComboboxProps } from './components/combobox';
+export { AnchoredDropdown, type AnchoredDropdownProps } from './components/anchored-dropdown';
 export {
   Dialog,
   DialogClose,
@@ -124,3 +169,14 @@ export {
 } from './components/table';
 export { Textarea } from './components/textarea';
 export { useIsMobile } from './hooks/use-mobile';
+export {
+  SearchSelect,
+  SearchMultiSelect,
+  SEARCH_SELECT_CLASS,
+  parseSelectChildren,
+  filterSearchOptions,
+  type SearchSelectOption,
+  type SearchSelectProps,
+  type SearchSelectChangeEvent,
+  type SearchMultiSelectProps,
+} from './components/search-select';
