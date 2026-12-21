@@ -18,7 +18,7 @@ import {
   TableRow,
   useConfirm,
 } from '@crm/ui';
-import type { SecretValueFormat } from '@crm/db-core';
+import { CLIPBOARD_CLEAR_MS, type SecretValueFormat } from '@crm/secrets/client';
 import {
   addSecretItemAction,
   deleteSecretItemAction,
@@ -35,6 +35,22 @@ export type SecretItemRow = {
 };
 
 const MASK = '••••••••••••';
+
+/**
+ * Empties the clipboard if it still holds the copied secret. Best effort: the browser may refuse
+ * to read or write it, and leaving the page does not cancel the timer.
+ */
+function clearClipboardLater(value: string) {
+  setTimeout(async () => {
+    try {
+      if ((await navigator.clipboard.readText()) === value) {
+        await navigator.clipboard.writeText('');
+      }
+    } catch {
+      /* no permission or the tab is not focused */
+    }
+  }, CLIPBOARD_CLEAR_MS);
+}
 
 function ValuePreview({ text, multiline }: { text: string; multiline: boolean }) {
   if (multiline) {
@@ -95,22 +111,20 @@ export function SecretItemsPanel({
   };
 
   const fetchValue = useCallback(
-    async (itemId: string): Promise<string | null> => {
-      if (revealed[itemId]) return revealed[itemId];
+    async (itemId: string, purpose: 'reveal' | 'copy'): Promise<string | null> => {
       setPendingReveal((p) => ({ ...p, [itemId]: true }));
       try {
-        const result = await revealSecretValueAction(projectId, itemId);
+        const result = await revealSecretValueAction(projectId, itemId, purpose);
         if (!result.success || result.value === undefined) {
           toast.error(result.message ?? 'Nem sikerült betölteni az értéket.');
           return null;
         }
-        setRevealed((r) => ({ ...r, [itemId]: result.value! }));
         return result.value;
       } finally {
         setPendingReveal((p) => ({ ...p, [itemId]: false }));
       }
     },
-    [projectId, revealed]
+    [projectId]
   );
 
   const toggleReveal = async (itemId: string) => {
@@ -122,14 +136,19 @@ export function SecretItemsPanel({
       });
       return;
     }
-    await fetchValue(itemId);
+    const value = await fetchValue(itemId, 'reveal');
+    if (value !== null) setRevealed((r) => ({ ...r, [itemId]: value }));
   };
 
   const copyValue = async (itemId: string) => {
-    const value = await fetchValue(itemId);
-    if (!value) return;
+    let value: string | null = revealed[itemId] ?? null;
+    // A shown value is copied right away (Safari refuses a late write) and logged alongside.
+    if (value !== null) void revealSecretValueAction(projectId, itemId, 'copy');
+    else value = await fetchValue(itemId, 'copy');
+    if (value === null) return;
     try {
       await navigator.clipboard.writeText(value);
+      clearClipboardLater(value);
       toast.success('Másolva a vágólapra');
     } catch {
       toast.error('Vágólap másolás sikertelen');

@@ -32,6 +32,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
   const media = await Media.findById(id).lean().exec();
   if (media) {
+    // Protected files are served by `/api/media/[id]/file` only.
+    if (media.hozzaferes === 'vedett') return new NextResponse(null, { status: 404 });
     if (media.type === 'link' && media.url) {
       return NextResponse.redirect(media.url, { status: 302 });
     }
@@ -48,7 +50,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   try {
     const bucket = getUploadsBucket();
     const files = await bucket.find({ _id: new ObjectId(id) }).toArray();
-    if (files.length === 0) {
+    const protectedFile = await Media.exists({ gridFsId: new ObjectId(id), hozzaferes: 'vedett' });
+    if (files.length === 0 || protectedFile) {
       return new NextResponse(null, { status: 404 });
     }
     const file = files[0];

@@ -19,6 +19,7 @@ COPY packages/logistics/package.json ./packages/logistics/
 COPY packages/mail/package.json ./packages/mail/
 COPY packages/media/package.json ./packages/media/
 COPY packages/rbac/package.json ./packages/rbac/
+COPY packages/secrets/package.json ./packages/secrets/
 COPY packages/test-utils/package.json ./packages/test-utils/
 COPY packages/tsconfig/package.json ./packages/tsconfig/
 COPY packages/ui/package.json ./packages/ui/

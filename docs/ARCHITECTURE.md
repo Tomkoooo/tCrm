@@ -38,6 +38,7 @@ flowchart LR
   packages --> admin["admin/ users, invitations, roles seed"]
   packages --> mail["mail/ templated mail sender"]
   packages --> media["media/ media library service"]
+  packages --> secrets["secrets/ Titoktár, signed webhooks"]
   packages --> inventory["inventory/ products, Excel import, stock"]
   packages --> logistics["logistics/ movements, jobs, vehicles"]
   packages --> hr["hr/ people, leave, schedule sync"]
@@ -55,7 +56,8 @@ flowchart LR
 | `@crm/rbac` | Permission-module registry (`registerPermissionModule`) + `ensurePermissionsSynced` baseline sync |
 | `@crm/admin` | Engine permission module (`enginePermissions`), users/invitations/password-reset business logic, mail-template seeding |
 | `@crm/mail` | Nodemailer wrapper, templated send, recipient resolution |
-| `@crm/media` | Media library service (upload, dedup by hash, link-based media) + permission keys |
+| `@crm/media` | Media library service (upload, dedup by hash, link-based media), protected files + permission keys |
+| `@crm/secrets` | Titoktár: models, encryption, access rules, facade, access log, permission keys; name-based lookup and HMAC checks for inbound webhooks |
 | `@crm/inventory` | Products, categories, suppliers, warehouses/stock, Excel import/export, inventory permission module |
 | `@crm/logistics` | Stock movements, reservations, event jobs (parts list → pickup/drop-off employee → check-in), vehicle fleet, logistics permission module |
 | `@crm/hr` | People directory, time off, schedule entries, monthly hours, beosztás (schedule plans + publish e-mail + ICS feeds + change requests); HR permission module |
@@ -207,6 +209,9 @@ When adding a new user-visible notification: add/extend a template via `@crm/adm
 - **Models:** `packages/db-core/src/models/`
 - **Repositories:** `packages/db-core/src/repositories/` (`AbstractRepository` base)
 - **GridFS:** `getUploadsBucket()` for media uploads
+- **Protected media** (`hozzaferes: 'vedett'`): hidden from the library, uploaded at `/api/media/vedett`, served only when a resolver of one of the file's usages allows it. Owners register in `apps/crm/src/lib/vedett-media.ts` (none yet); attach only ids passed through `filterCsatolhatoVedettMedia`. Office files are accepted only this way.
+- **Titoktár:** all access goes through the `@crm/secrets` facade, which checks the viewer and logs. Values are `v1:` AES-256-GCM; unversioned older values stay readable. Webhooks: `authenticateWebhook` + `claimWebhookDelivery` (no route uses them yet).
+- **Company data and PDF:** `getCompanyData()` (server only, not part of the client-visible branding); `apps/crm/src/lib/pdf/` renders pdfmake documents (no document uses it yet).
 - **No seed CLI:** first admin + baseline RBAC come from `/setup`, not a seed script
 
 ---

@@ -31,12 +31,16 @@ export function SecretAccessDialog({
   initialUsers,
   initialRoleIds,
   initialUserIds,
+  initialReadOnlyRoleIds,
+  initialReadOnlyUserIds,
 }: {
   projectId: string;
   roles: RoleOption[];
   initialUsers: UserOption[];
   initialRoleIds: string[];
   initialUserIds: string[];
+  initialReadOnlyRoleIds: string[];
+  initialReadOnlyUserIds: string[];
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -109,20 +113,32 @@ export function SecretAccessDialog({
           <fieldset className="flex flex-col gap-2">
             <legend className="text-sm font-medium">Megosztás szerepkörökkel</legend>
             <p className="text-muted-foreground text-xs">
-              A kiválasztott szerepkörök minden tagja olvashatja a projekt titkait (secrets:read
-              szükséges).
+              A kiválasztott szerepkörök tagjai olvashatják a projekt titkait (secrets:read
+              szükséges), és secrets:write joggal szerkeszthetik is, ha nincs bejelölve a „Csak
+              olvasás”.
             </p>
             <div className="flex max-h-40 flex-col gap-2 overflow-y-auto">
               {roles.map((role) => (
-                <label key={role.id} className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    name="allowedRoleIds"
-                    value={role.id}
-                    defaultChecked={initialRoleIds.includes(role.id)}
-                  />
-                  {role.name}
-                </label>
+                <div key={role.id} className="flex items-center justify-between gap-2">
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      name="allowedRoleIds"
+                      value={role.id}
+                      defaultChecked={initialRoleIds.includes(role.id)}
+                    />
+                    {role.name}
+                  </label>
+                  <label className="text-muted-foreground flex shrink-0 items-center gap-1 text-xs">
+                    <input
+                      type="checkbox"
+                      name="readOnlyRoleIds"
+                      value={role.id}
+                      defaultChecked={initialReadOnlyRoleIds.includes(role.id)}
+                    />
+                    Csak olvasás
+                  </label>
+                </div>
               ))}
             </div>
           </fieldset>
@@ -146,6 +162,15 @@ export function SecretAccessDialog({
                     <span className="wrap-break-word min-w-0">
                       {user.name} <span className="text-muted-foreground">({user.email})</span>
                     </span>
+                    <label className="text-muted-foreground ml-auto flex shrink-0 items-center gap-1 text-xs">
+                      <input
+                        type="checkbox"
+                        name="readOnlyUserIds"
+                        value={user.id}
+                        defaultChecked={initialReadOnlyUserIds.includes(user.id)}
+                      />
+                      Csak olvasás
+                    </label>
                     <Button
                       type="button"
                       variant="ghost"

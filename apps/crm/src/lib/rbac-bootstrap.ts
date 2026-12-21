@@ -4,7 +4,8 @@ import {
   ensurePermissionsSynced,
   getRegisteredModules,
 } from '@crm/rbac';
-import { enginePermissions, secretsPermissions } from '@crm/admin';
+import { enginePermissions } from '@crm/admin';
+import { secretsPermissions } from '@crm/secrets/permissions';
 import { mediaPermissions } from '@crm/media';
 import { inventoryPermissions } from '@crm/inventory/permissions';
 import { logisticsPermissions } from '@crm/logistics/permissions';

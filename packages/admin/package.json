@@ -5,8 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./validation": "./src/validation.ts",
-    "./secrets-permissions": "./src/secrets-permissions.ts"
+    "./validation": "./src/validation.ts"
   },
   "scripts": {
     "lint": "eslint src/",

@@ -1,11 +1,11 @@
 import { requirePermission } from '@crm/auth';
 import { Container } from '@crm/ui';
-import { getBrandingForAdmin } from './actions';
+import { getBrandingForAdmin, getCompanyDataForAdmin } from './actions';
 import { BrandingManager } from './_components/branding-manager';
 
 export default async function BrandingPage() {
   await requirePermission('admin:access');
-  const branding = await getBrandingForAdmin();
+  const [branding, company] = await Promise.all([getBrandingForAdmin(), getCompanyDataForAdmin()]);
 
   return (
     <Container className="flex max-w-4xl flex-col gap-4 md:gap-6">
@@ -16,7 +16,7 @@ export default async function BrandingPage() {
           megjelenését. A változtatások azonnal érvénybe lépnek minden felhasználónál.
         </p>
       </div>
-      <BrandingManager initial={branding} />
+      <BrandingManager initial={branding} company={company} />
     </Container>
   );
 }

@@ -94,17 +94,3 @@ export type {
   SchedulePlanUpdateInput,
   SchedulePlanCellInput,
 } from './hr';
-
-export {
-  secretProjectSchema,
-  secretItemSchema,
-  secretItemUpdateSchema,
-  secretProjectAccessSchema,
-} from './secrets';
-
-export type {
-  SecretProjectInput,
-  SecretItemInput,
-  SecretItemUpdateInput,
-  SecretProjectAccessInput,
-} from './secrets';

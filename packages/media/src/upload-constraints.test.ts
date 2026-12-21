@@ -24,4 +24,10 @@ describe('upload-constraints', () => {
     expect(fileNeedsCrop(new File([], 'a.svg', { type: 'image/svg+xml' }))).toBe(false);
     expect(fileNeedsCrop(new File([], 'a.jpg', { type: 'image/jpeg' }))).toBe(true);
   });
+
+  it('takes office files only for protected attachments', () => {
+    expect(isAllowedUploadContentType('', 'szerzodes.DOCX')).toBe(false);
+    expect(isAllowedUploadContentType('', 'szerzodes.DOCX', { documents: true })).toBe(true);
+    expect(isAllowedUploadContentType('', 'x.constructor', { documents: true })).toBe(false);
+  });
 });

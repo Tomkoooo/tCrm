@@ -45,7 +45,7 @@ import {
   HR_SCHEDULE_READ_PERMISSION_KEYS,
 } from '@crm/hr/permissions';
 import { MEDIA_READ_PERMISSION_KEYS } from '@crm/media/permissions';
-import { SECRETS_READ_PERMISSION_KEYS } from '@crm/admin/secrets-permissions';
+import { SECRETS_READ_PERMISSION_KEYS } from '@crm/secrets/permissions';
 import { getInitials, hasAnyPermission } from '@crm/lib';
 import {
   Sidebar,

@@ -1,12 +1,28 @@
 import { createHash } from 'node:crypto';
 import mongoose, { type Types } from 'mongoose';
-import { connectDB, getUploadsBucket, Media, Product, type IMedia } from '@crm/db-core';
+import {
+  connectDB,
+  getUploadsBucket,
+  Media,
+  Product,
+  type IMedia,
+  type MediaHozzaferes,
+} from '@crm/db-core';
 import { mediaPreviewPath, normalizeMediaUrl, filenameFromUrl, type MediaListItem } from './paths';
 
 export function sha256Hex(buffer: Buffer): string {
   return createHash('sha256').update(buffer).digest('hex');
 }
 
+/**
+ * The stored dedup key. A protected file's hash carries a prefix, so the one unique `hash` index
+ * keeps working and a public and a protected copy of the same bytes never become one document.
+ */
+export function mediaHashKey(sha: string, hozzaferes: MediaHozzaferes = 'nyilvanos'): string {
+  return hozzaferes === 'vedett' ? `vedett:${sha}` : sha;
+}
+
+/** Public files only: a protected file is never found by its bare hash. */
 export async function findFileMediaByHash(hash: string) {
   await connectDB();
   return Media.findOne({ type: 'file', hash }).lean().exec();
@@ -14,12 +30,28 @@ export async function findFileMediaByHash(hash: string) {
 
 export async function uploadFileToMedia(
   buffer: Buffer,
-  opts: { filename: string; contentType?: string }
+  opts: {
+    filename: string;
+    contentType?: string;
+    /** Default public. `vedett` needs `feltoltoId`. */
+    hozzaferes?: MediaHozzaferes;
+    feltoltoId?: string;
+  }
 ): Promise<{ id: string; deduplicated: boolean }> {
   await connectDB();
-  const hash = sha256Hex(buffer);
+  const vedett = opts.hozzaferes === 'vedett';
+  if (vedett && !mongoose.Types.ObjectId.isValid(opts.feltoltoId ?? '')) {
+    throw new Error('Protected upload needs the uploader');
+  }
+  const hash = mediaHashKey(sha256Hex(buffer), opts.hozzaferes);
   const existing = await Media.findOne({ type: 'file', hash }).exec();
   if (existing) {
+    if (vedett) {
+      await Media.updateOne(
+        { _id: existing._id },
+        { $addToSet: { feltoltoIds: new mongoose.Types.ObjectId(opts.feltoltoId) } }
+      ).exec();
+    }
     return { id: String(existing._id), deduplicated: true };
   }
 
@@ -45,6 +77,9 @@ export async function uploadFileToMedia(
     gridFsId: uploadStream.id,
     useCount: 0,
     usages: [],
+    ...(vedett
+      ? { hozzaferes: 'vedett', feltoltoIds: [new mongoose.Types.ObjectId(opts.feltoltoId)] }
+      : {}),
   });
 
   return { id: String(doc._id), deduplicated: false };
@@ -156,7 +191,8 @@ export async function listMedia(opts: {
   const limit = Math.min(opts.limit ?? 48, 100);
   const skip = opts.skip ?? 0;
 
-  const filter: Record<string, unknown> = {};
+  // Protected files are not part of the library.
+  const filter: Record<string, unknown> = { hozzaferes: { $ne: 'vedett' } };
   if (opts.type) filter.type = opts.type;
   if (opts.unusedOnly) filter.useCount = { $lte: 0 };
 
@@ -294,4 +330,82 @@ export async function filterFileMediaIds(
     .lean()
     .exec();
   return docs.map((d) => String(d._id));
+}
+
+/** A public media by id: the library's metadata and delete routes treat a protected one as missing. */
+export async function getNyilvanosMediaById(id: string): Promise<IMedia | null> {
+  const media = await getMediaById(id);
+  return media && media.hozzaferes !== 'vedett' ? media : null;
+}
+
+export type VedettMediaMeta = {
+  id: string;
+  filename: string;
+  contentType?: string;
+  size?: number;
+  url: string;
+};
+
+/** Names and types of protected files, in the given order, to list an entity's attachments. */
+export async function getVedettMediaMeta(
+  mediaIds: Array<Types.ObjectId | string>
+): Promise<VedettMediaMeta[]> {
+  const ids = [...new Set(mediaIds.map(String))].filter((id) =>
+    mongoose.Types.ObjectId.isValid(id)
+  );
+  if (ids.length === 0) return [];
+  await connectDB();
+  const docs = await Media.find({ _id: { $in: ids }, hozzaferes: 'vedett' })
+    .select('filename contentType size')
+    .lean()
+    .exec();
+  const byId = new Map(docs.map((d) => [String(d._id), d]));
+  return ids.flatMap((id) => {
+    const d = byId.get(id);
+    return d
+      ? [
+          {
+            id,
+            filename: d.filename,
+            contentType: d.contentType,
+            size: d.size,
+            url: mediaPreviewPath(id),
+          },
+        ]
+      : [];
+  });
+}
+
+/**
+ * Which of `mediaIds` this user may put on the entity: protected files they uploaded, or ones
+ * already on that very entity. Everything else is dropped, so attaching a leaked id can never
+ * give access to a file.
+ */
+export async function filterCsatolhatoVedettMedia(
+  mediaIds: Array<Types.ObjectId | string>,
+  userId: string,
+  entity?: { entityType: string; entityId: string }
+): Promise<string[]> {
+  const ids = [...new Set(mediaIds.map(String))].filter((id) =>
+    mongoose.Types.ObjectId.isValid(id)
+  );
+  if (ids.length === 0 || !mongoose.Types.ObjectId.isValid(userId)) return [];
+  await connectDB();
+  const or: Record<string, unknown>[] = [{ feltoltoIds: new mongoose.Types.ObjectId(userId) }];
+  if (entity && mongoose.Types.ObjectId.isValid(entity.entityId)) {
+    or.push({
+      usages: {
+        $elemMatch: {
+          entityType: entity.entityType,
+          entityId: new mongoose.Types.ObjectId(entity.entityId),
+        },
+      },
+    });
+  }
+  const docs = await Media.find({ _id: { $in: ids }, type: 'file', hozzaferes: 'vedett', $or: or })
+    .select('_id')
+    .lean()
+    .exec();
+  const allowed = new Set(docs.map((d) => String(d._id)));
+  return ids.filter((id) => allowed.has(id));
 }

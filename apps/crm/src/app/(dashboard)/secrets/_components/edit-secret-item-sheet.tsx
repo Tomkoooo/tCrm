@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { EntitySheet, Button, Input, Label, Textarea } from '@crm/ui';
-import type { SecretValueFormat } from '@crm/db-core';
+import type { SecretValueFormat } from '@crm/secrets/client';
 import { updateSecretItemAction, type SecretFormState } from '../actions';
 import type { SecretItemRow } from './secret-items-panel';
 

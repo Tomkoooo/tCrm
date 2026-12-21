@@ -26,9 +26,14 @@ const nextConfig: NextConfig = {
     '@crm/mail',
     '@crm/media',
     '@crm/rbac',
+    '@crm/secrets',
     '@crm/ui',
   ],
-  serverExternalPackages: ['mongoose', 'mongodb', 'bcryptjs', 'xlsx'],
+  // pdfmake reads its bundled Roboto files from disk at runtime, which file tracing does not see.
+  serverExternalPackages: ['mongoose', 'mongodb', 'bcryptjs', 'xlsx', 'pdfmake'],
+  outputFileTracingIncludes: {
+    '/**/*': ['../../node_modules/.pnpm/pdfmake@*/node_modules/pdfmake/fonts/**/*'],
+  },
 };
 
 export default nextConfig;

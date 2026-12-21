@@ -78,17 +78,17 @@ gates (all dashboard pages gate themselves; `inventory/import` is only a redirec
 
 | # | Missing | Ch. | Reference | Size | Status |
 |---|---------|-----|-----------|------|--------|
-| 5.1 | Branding `cegCim`, `cegAdoszam`, `cegTelefon`, `cegEmail`, `cegBankszamla` + admin section (1.6.0) | 11 §4 | `sir:packages/db-core/src/branding.ts`, `…/admin/branding/` | M | |
-| 5.2 | Legal name `cegNev`, `cegCegjegyzekszam`, `cegWeboldal`, `cegIban`, `dokumentumCegnev` (1.8.0) | 11 §4 | `sir:packages/db-core/src/torzsadatok.ts` | S | |
-| 5.3 | pdfmake document pattern (`serverExternalPackages`, font tracing, access policy, node-environment test). Engine support and test only, no invented customer document | 11 §4, 15 §2 | `sir:packages/ertekesites/src/ajanlat-pdf.ts`, `apps/erp/src/lib/ajanlat-pdf.ts` | M | |
-| 5.4 | `systemSecretValueByName` / `logSystemSecretUse`, HMAC + time window + idempotency (1.7.0). No inbound webhook exists: library and tests only | 10 §10 | `sir:packages/secrets/src/system.ts`, `packages/partner/src/web-leads.ts` | M | |
-| 5.5 | Titoktár as its own package `@crm/secrets` with a facade (today split over `db-core`, `lib`, `admin`, app actions). Decide with 5.4, which needs a home | 10 §9 | `sir:packages/secrets/` | L | |
-| 5.6 | Access log for reveal / copy / change / share | 10 §8.3 | `sir:packages/secrets/` | M | |
-| 5.7 | Versioned cipher format (`v1:`), key rotation script. The old format must stay readable; **no re-encryption of real data in this update** | 10 §8.2 | — | M | |
-| 5.8 | `SECRETS_ENCRYPTION_KEY` falls back to `AUTH_SECRET`. Making it required **can lock existing secrets** if production relies on the fallback: a product decision, default is to keep the fallback and warn | 10 §8.1 | — | S | |
-| 5.9 | Clipboard clearing after 30 s; per-share read / edit level | 10 §8.4, §8.6 | — | S / M | |
-| 5.10 | Protected media: `hozzaferes: 'vedett'`, resolver registry, `/api/media/vedett`. `/api/media/[id]/file` is public for every file | 11 §2 | `rp:packages/media/src/access.ts`, `apps/erp/src/lib/vedett-media.ts` | L | |
-| 5.11 | Office documents as protected attachments only (depends on 5.10; T-6 chat attachments use it) | 11 §1 | `rp:packages/media/src/upload-constraints.ts` | S | |
+| 5.1 | Branding `cegCim`, `cegAdoszam`, `cegTelefon`, `cegEmail`, `cegBankszamla` + admin section (1.6.0) | 11 §4 | `sir:packages/db-core/src/branding.ts`, `…/admin/branding/` | M | done: `getCompanyData()`, kept out of the browser-visible branding |
+| 5.2 | Legal name `cegNev`, `cegCegjegyzekszam`, `cegWeboldal`, `cegIban`, `dokumentumCegnev` (1.8.0) | 11 §4 | `sir:packages/db-core/src/torzsadatok.ts` | S | done |
+| 5.3 | pdfmake document pattern (`serverExternalPackages`, font tracing, access policy, node-environment test). Engine support and test only, no invented customer document | 11 §4, 15 §2 | `sir:packages/ertekesites/src/ajanlat-pdf.ts`, `apps/erp/src/lib/ajanlat-pdf.ts` | M | done: support in `apps/crm/src/lib/pdf/` with a test; tCrm has no printed document |
+| 5.4 | `systemSecretValueByName` / `logSystemSecretUse`, HMAC + time window + idempotency (1.7.0). No inbound webhook exists: library and tests only | 10 §10 | `sir:packages/secrets/src/system.ts`, `packages/partner/src/web-leads.ts` | M | done: library and tests only (`@crm/secrets`); tCrm has no inbound webhook |
+| 5.5 | Titoktár as its own package `@crm/secrets` with a facade (today split over `db-core`, `lib`, `admin`, app actions). Decide with 5.4, which needs a home | 10 §9 | `sir:packages/secrets/` | L | done: `packages/secrets`, app calls go through its facade |
+| 5.6 | Access log for reveal / copy / change / share | 10 §8.3 | `sir:packages/secrets/` | M | done: also create, delete and machine use; shown to owner and `secrets:manage` |
+| 5.7 | Versioned cipher format (`v1:`), key rotation script. The old format must stay readable; **no re-encryption of real data in this update** | 10 §8.2 | — | M | done: `v1:` format, `SECRETS_ENCRYPTION_KEYS_OLD`, `rotate-key` script (dry run by default); not run on any real data |
+| 5.8 | `SECRETS_ENCRYPTION_KEY` falls back to `AUTH_SECRET`. Making it required **can lock existing secrets** if production relies on the fallback: a product decision, default is to keep the fallback and warn | 10 §8.1 | — | S | done: fallback kept, warns at first use (making the key required stays a product decision) |
+| 5.9 | Clipboard clearing after 30 s; per-share read / edit level | 10 §8.4, §8.6 | — | S / M | done: shares may be marked read-only, existing ones keep editing |
+| 5.10 | Protected media: `hozzaferes: 'vedett'`, resolver registry, `/api/media/vedett`. `/api/media/[id]/file` is public for every file | 11 §2 | `rp:packages/media/src/access.ts`, `apps/erp/src/lib/vedett-media.ts` | L | done: no entity type owns protected files yet (T-6 registers `feladat`) |
+| 5.11 | Office documents as protected attachments only (depends on 5.10; T-6 chat attachments use it) | 11 §1 | `rp:packages/media/src/upload-constraints.ts` | S | done |
 
 Conforming already: GridFS library with hash dedup and `usages[]`, DB mail templates with an admin editor, `sendTemplatedEmail`.
 Order: **5.10 and 5.11 are needed by T-6** for task attachments.

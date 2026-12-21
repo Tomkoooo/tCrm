@@ -2,6 +2,9 @@ import mongoose, { Schema, type Document, type Types } from 'mongoose';
 
 export type MediaType = 'file' | 'link';
 
+/** Absent means `nyilvanos`. See `@crm/media` (`access.ts`) for protected files. */
+export type MediaHozzaferes = 'nyilvanos' | 'vedett';
+
 export type MediaUsage = {
   entityType: string;
   entityId: Types.ObjectId;
@@ -22,6 +25,10 @@ export interface IMedia extends Document {
   gridFsId?: Types.ObjectId;
   useCount: number;
   usages: MediaUsage[];
+  /** `vedett`: hidden from the library, served only when a resolver of a usage allows it. */
+  hozzaferes?: MediaHozzaferes;
+  /** `vedett` only: who uploaded these bytes (every dedup hit adds the uploader). */
+  feltoltoIds?: Types.ObjectId[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -46,6 +53,8 @@ const MediaSchema = new Schema<IMedia>(
     gridFsId: { type: Schema.Types.ObjectId },
     useCount: { type: Number, default: 0, index: true },
     usages: { type: [MediaUsageSchema], default: [] },
+    hozzaferes: { type: String, enum: ['nyilvanos', 'vedett'], index: true },
+    feltoltoIds: { type: [Schema.Types.ObjectId], default: undefined },
   },
   { timestamps: true }
 );

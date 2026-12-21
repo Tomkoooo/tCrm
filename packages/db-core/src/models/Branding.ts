@@ -12,6 +12,16 @@ export interface IBranding extends Document {
   footerText: string;
   /** Admin-chosen role colours (`#rrggbb`), see `@crm/lib/theme`; absent = stylesheet defaults. */
   theme?: Record<string, string> | null;
+  /** Company data for documents, see `../company-data`. */
+  cegNev?: string;
+  cegCim?: string;
+  cegAdoszam?: string;
+  cegCegjegyzekszam?: string;
+  cegTelefon?: string;
+  cegEmail?: string;
+  cegWeboldal?: string;
+  cegBankszamla?: string;
+  cegIban?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -35,6 +45,15 @@ const BrandingSchema = new Schema<IBranding>(
       default: '© 2026 tCrm. Minden jog fenntartva.',
     },
     theme: { type: Schema.Types.Mixed },
+    cegNev: { type: String, trim: true },
+    cegCim: { type: String, trim: true },
+    cegAdoszam: { type: String, trim: true },
+    cegCegjegyzekszam: { type: String, trim: true },
+    cegTelefon: { type: String, trim: true },
+    cegEmail: { type: String, trim: true },
+    cegWeboldal: { type: String, trim: true },
+    cegBankszamla: { type: String, trim: true },
+    cegIban: { type: String, trim: true },
   },
   { timestamps: true }
 );

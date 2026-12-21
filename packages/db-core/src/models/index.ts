@@ -12,7 +12,7 @@ export {
   type StockAdjustmentReason,
 } from './StockAdjustment';
 export { Counter, type ICounter } from './Counter';
-export { Media, type IMedia, type MediaType, type MediaUsage } from './Media';
+export { Media, type IMedia, type MediaType, type MediaUsage, type MediaHozzaferes } from './Media';
 export { MailTemplate, type IMailTemplate } from './MailTemplate';
 export { Branding, type IBranding } from './Branding';
 export {
@@ -68,9 +68,3 @@ export {
   type SchedulePlanDayNote,
 } from './SchedulePlan';
 export { MagicLink, type IMagicLink, type MagicLinkPurpose } from './MagicLink';
-export {
-  SecretProject,
-  type ISecretProject,
-  type ISecretItem,
-  type SecretValueFormat,
-} from './SecretProject';

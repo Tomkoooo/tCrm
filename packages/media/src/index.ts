@@ -19,10 +19,26 @@ export {
   deleteMediaById,
   linkUrlsFromMediaIds,
   filterFileMediaIds,
+  mediaHashKey,
+  getNyilvanosMediaById,
+  getVedettMediaMeta,
+  filterCsatolhatoVedettMedia,
+  type VedettMediaMeta,
 } from './service';
+export {
+  registerVedettMediaResolver,
+  getVedettMediaResolver,
+  canViewVedettMedia,
+  type MediaViewer,
+  type VedettMediaResolver,
+} from './access';
 export {
   MEDIA_UPLOAD_ACCEPT,
   MEDIA_UPLOAD_MAX_BYTES,
+  OFFICE_DOCUMENT_TYPES,
+  DOCUMENT_UPLOAD_ACCEPT,
+  officeContentType,
+  isOfficeDocument,
   isPdfContentType,
   isImageContentType,
   isPdfFilename,

@@ -1,23 +1,25 @@
 'use server';
 
-import mongoose from 'mongoose';
 import { revalidatePath } from 'next/cache';
-import { requireAuth, requirePermission } from '@crm/auth';
-import { connectDB, Role, SecretProject, User } from '@crm/db-core';
+import { requirePermission } from '@crm/auth';
+import { connectDB, User } from '@crm/db-core';
 import {
-  canDeleteSecretProject,
-  canManageSecretProjectAccess,
-  canReadSecretProject,
-  canWriteSecretProject,
-  toSecretAccessUser,
-} from '@crm/lib';
-import { decryptSecret, encryptSecret } from '@crm/lib/utils';
-import {
+  addItem,
+  createProject,
+  deleteItem,
+  deleteProject,
+  reveal,
   secretItemSchema,
   secretItemUpdateSchema,
   secretProjectAccessSchema,
   secretProjectSchema,
-} from '@crm/lib/validation';
+  SecretsError,
+  setSharing,
+  updateItem,
+  updateProject,
+  type SecretViewer,
+} from '@crm/secrets';
+import { requireSecretViewer } from '@/lib/secrets-viewer';
 
 export type SecretFormState =
   | { success: false; fieldErrors?: Record<string, string[]>; message?: string }
@@ -33,56 +35,50 @@ function zodToFieldErrors(issues: Array<{ path: PropertyKey[]; message: string }
   return fieldErrors;
 }
 
-async function loadSecretAccessUser() {
-  const sessionUser = await requireAuth();
-  if (!sessionUser) return null;
-  await connectDB();
-  const dbUser = await User.findById(sessionUser.id).select('roleIds').lean().exec();
-  if (!dbUser) {
-    return null;
+/** Authenticates, runs one facade call and turns its refusals into a form state. */
+async function withViewer(
+  permission: string,
+  run: (viewer: SecretViewer) => Promise<SecretFormState>
+): Promise<SecretFormState> {
+  const viewer = await requireSecretViewer(permission);
+  if (!viewer) return { success: false, message: 'Felhasználó nem található.' };
+  try {
+    return await run(viewer);
+  } catch (error) {
+    if (error instanceof SecretsError) return { success: false, message: error.message };
+    throw error;
   }
-  return toSecretAccessUser(sessionUser, dbUser.roleIds ?? []);
 }
 
-async function loadProjectForAccess(projectId: string) {
-  if (!mongoose.Types.ObjectId.isValid(projectId)) return null;
-  await connectDB();
-  return SecretProject.findById(projectId).exec();
+function projectInput(formData: FormData) {
+  return secretProjectSchema.safeParse({
+    name: formData.get('name'),
+    description: formData.get('description') || undefined,
+  });
+}
+
+function itemInput(formData: FormData) {
+  return {
+    key: formData.get('key'),
+    value: formData.get('value') || undefined,
+    valueFormat: formData.get('valueFormat') === 'multiline' ? 'multiline' : 'single',
+    description: formData.get('description') || undefined,
+  };
 }
 
 export async function createSecretProjectAction(
   _prev: SecretFormState,
   formData: FormData
 ): Promise<SecretFormState> {
-  await requirePermission('secrets:write');
-  const accessUser = await loadSecretAccessUser();
-  if (!accessUser) return { success: false, message: 'Felhasználó nem található.' };
-
-  const parsed = secretProjectSchema.safeParse({
-    name: formData.get('name'),
-    description: formData.get('description') || undefined,
+  return withViewer('secrets:write', async (viewer) => {
+    const parsed = projectInput(formData);
+    if (!parsed.success) {
+      return { success: false, fieldErrors: zodToFieldErrors(parsed.error.issues) };
+    }
+    const id = await createProject(viewer, parsed.data);
+    revalidatePath('/secrets');
+    return { success: true, message: 'Titok projekt létrehozva.', id };
   });
-
-  if (!parsed.success) {
-    return { success: false, fieldErrors: zodToFieldErrors(parsed.error.issues) };
-  }
-
-  await connectDB();
-  const project = await SecretProject.create({
-    name: parsed.data.name,
-    description: parsed.data.description || undefined,
-    secrets: [],
-    allowedRoles: [],
-    allowedUsers: [],
-    createdBy: accessUser.id,
-  });
-
-  revalidatePath('/secrets');
-  return {
-    success: true,
-    message: 'Titok projekt létrehozva.',
-    id: project._id.toString(),
-  };
 }
 
 export async function updateSecretProjectAction(
@@ -90,48 +86,24 @@ export async function updateSecretProjectAction(
   _prev: SecretFormState,
   formData: FormData
 ): Promise<SecretFormState> {
-  await requirePermission('secrets:write');
-  const accessUser = await loadSecretAccessUser();
-  if (!accessUser) return { success: false, message: 'Felhasználó nem található.' };
-
-  const project = await loadProjectForAccess(projectId);
-  if (!project) return { success: false, message: 'Projekt nem található.' };
-  if (!canWriteSecretProject(accessUser, project)) {
-    return { success: false, message: 'Nincs jogosultság a projekt szerkesztéséhez.' };
-  }
-
-  const parsed = secretProjectSchema.safeParse({
-    name: formData.get('name'),
-    description: formData.get('description') || undefined,
+  return withViewer('secrets:write', async (viewer) => {
+    const parsed = projectInput(formData);
+    if (!parsed.success) {
+      return { success: false, fieldErrors: zodToFieldErrors(parsed.error.issues) };
+    }
+    await updateProject(viewer, projectId, parsed.data);
+    revalidatePath('/secrets');
+    revalidatePath(`/secrets/${projectId}`);
+    return { success: true, message: 'Projekt frissítve.' };
   });
-
-  if (!parsed.success) {
-    return { success: false, fieldErrors: zodToFieldErrors(parsed.error.issues) };
-  }
-
-  project.name = parsed.data.name;
-  project.description = parsed.data.description || undefined;
-  await project.save();
-
-  revalidatePath('/secrets');
-  revalidatePath(`/secrets/${projectId}`);
-  return { success: true, message: 'Projekt frissítve.' };
 }
 
 export async function deleteSecretProjectAction(projectId: string): Promise<SecretFormState> {
-  await requirePermission('secrets:delete');
-  const accessUser = await loadSecretAccessUser();
-  if (!accessUser) return { success: false, message: 'Felhasználó nem található.' };
-
-  const project = await loadProjectForAccess(projectId);
-  if (!project) return { success: false, message: 'Projekt nem található.' };
-  if (!canDeleteSecretProject(accessUser, project)) {
-    return { success: false, message: 'Nincs jogosultság a projekt törléséhez.' };
-  }
-
-  await project.deleteOne();
-  revalidatePath('/secrets');
-  return { success: true, message: 'Projekt törölve.' };
+  return withViewer('secrets:delete', async (viewer) => {
+    await deleteProject(viewer, projectId);
+    revalidatePath('/secrets');
+    return { success: true, message: 'Projekt törölve.' };
+  });
 }
 
 export async function addSecretItemAction(
@@ -139,54 +111,15 @@ export async function addSecretItemAction(
   _prev: SecretFormState,
   formData: FormData
 ): Promise<SecretFormState> {
-  await requirePermission('secrets:write');
-  const accessUser = await loadSecretAccessUser();
-  if (!accessUser) return { success: false, message: 'Felhasználó nem található.' };
-
-  const project = await loadProjectForAccess(projectId);
-  if (!project) return { success: false, message: 'Projekt nem található.' };
-  if (!canWriteSecretProject(accessUser, project)) {
-    return { success: false, message: 'Nincs jogosultság a titkok szerkesztéséhez.' };
-  }
-
-  const parsed = secretItemSchema.safeParse({
-    key: formData.get('key'),
-    value: formData.get('value'),
-    valueFormat: formData.get('valueFormat') === 'multiline' ? 'multiline' : 'single',
-    description: formData.get('description') || undefined,
+  return withViewer('secrets:write', async (viewer) => {
+    const parsed = secretItemSchema.safeParse(itemInput(formData));
+    if (!parsed.success) {
+      return { success: false, fieldErrors: zodToFieldErrors(parsed.error.issues) };
+    }
+    await addItem(viewer, projectId, parsed.data);
+    revalidatePath(`/secrets/${projectId}`);
+    return { success: true, message: 'Titok hozzáadva.' };
   });
-
-  if (!parsed.success) {
-    return { success: false, fieldErrors: zodToFieldErrors(parsed.error.issues) };
-  }
-
-  const keyLower = parsed.data.key.toLowerCase();
-  if (project.secrets.some((s) => s.key.toLowerCase() === keyLower)) {
-    return { success: false, message: 'Ez a kulcs már létezik a projektben.' };
-  }
-
-  let encrypted: string;
-  try {
-    encrypted = encryptSecret(parsed.data.value);
-  } catch {
-    return {
-      success: false,
-      message: 'Titkosítás sikertelen. Ellenőrizze a SECRETS_ENCRYPTION_KEY beállítást.',
-    };
-  }
-
-  project.secrets.push({
-    key: parsed.data.key,
-    value: encrypted,
-    valueFormat: parsed.data.valueFormat,
-    description: parsed.data.description || undefined,
-    updatedBy: new mongoose.Types.ObjectId(accessUser.id),
-    updatedAt: new Date(),
-  } as never);
-  await project.save();
-
-  revalidatePath(`/secrets/${projectId}`);
-  return { success: true, message: 'Titok hozzáadva.' };
 }
 
 export async function updateSecretItemAction(
@@ -195,109 +128,37 @@ export async function updateSecretItemAction(
   _prev: SecretFormState,
   formData: FormData
 ): Promise<SecretFormState> {
-  await requirePermission('secrets:write');
-  const accessUser = await loadSecretAccessUser();
-  if (!accessUser) return { success: false, message: 'Felhasználó nem található.' };
-
-  const project = await loadProjectForAccess(projectId);
-  if (!project) return { success: false, message: 'Projekt nem található.' };
-  if (!canWriteSecretProject(accessUser, project)) {
-    return { success: false, message: 'Nincs jogosultság a titkok szerkesztéséhez.' };
-  }
-
-  const item = project.secrets.find((s) => s._id.toString() === itemId);
-  if (!item) return { success: false, message: 'Titok nem található.' };
-
-  const parsed = secretItemUpdateSchema.safeParse({
-    key: formData.get('key'),
-    value: formData.get('value') || undefined,
-    valueFormat: formData.get('valueFormat') === 'multiline' ? 'multiline' : 'single',
-    description: formData.get('description') || undefined,
-  });
-
-  if (!parsed.success) {
-    return { success: false, fieldErrors: zodToFieldErrors(parsed.error.issues) };
-  }
-
-  const keyLower = parsed.data.key.toLowerCase();
-  const duplicate = project.secrets.some(
-    (s) => s._id.toString() !== itemId && s.key.toLowerCase() === keyLower
-  );
-  if (duplicate) {
-    return { success: false, message: 'Ez a kulcs már létezik a projektben.' };
-  }
-
-  item.key = parsed.data.key;
-  item.valueFormat = parsed.data.valueFormat;
-  item.description = parsed.data.description || undefined;
-  item.updatedBy = new mongoose.Types.ObjectId(accessUser.id);
-  item.updatedAt = new Date();
-
-  const newValue = parsed.data.value?.trim();
-  if (newValue) {
-    try {
-      item.value = encryptSecret(newValue);
-    } catch {
-      return {
-        success: false,
-        message: 'Titkosítás sikertelen. Ellenőrizze a SECRETS_ENCRYPTION_KEY beállítást.',
-      };
+  return withViewer('secrets:write', async (viewer) => {
+    const parsed = secretItemUpdateSchema.safeParse(itemInput(formData));
+    if (!parsed.success) {
+      return { success: false, fieldErrors: zodToFieldErrors(parsed.error.issues) };
     }
-  }
-
-  await project.save();
-  revalidatePath(`/secrets/${projectId}`);
-  return { success: true, message: 'Titok frissítve.' };
+    await updateItem(viewer, projectId, itemId, parsed.data);
+    revalidatePath(`/secrets/${projectId}`);
+    return { success: true, message: 'Titok frissítve.' };
+  });
 }
 
 export async function deleteSecretItemAction(
   projectId: string,
   itemId: string
 ): Promise<SecretFormState> {
-  await requirePermission('secrets:write');
-  const accessUser = await loadSecretAccessUser();
-  if (!accessUser) return { success: false, message: 'Felhasználó nem található.' };
-
-  const project = await loadProjectForAccess(projectId);
-  if (!project) return { success: false, message: 'Projekt nem található.' };
-  if (!canWriteSecretProject(accessUser, project)) {
-    return { success: false, message: 'Nincs jogosultság.' };
-  }
-
-  const before = project.secrets.length;
-  project.secrets = project.secrets.filter((s) => s._id.toString() !== itemId) as never;
-  if (project.secrets.length === before) {
-    return { success: false, message: 'Titok nem található.' };
-  }
-
-  await project.save();
-  revalidatePath(`/secrets/${projectId}`);
-  return { success: true, message: 'Titok törölve.' };
+  return withViewer('secrets:write', async (viewer) => {
+    await deleteItem(viewer, projectId, itemId);
+    revalidatePath(`/secrets/${projectId}`);
+    return { success: true, message: 'Titok törölve.' };
+  });
 }
 
 export async function revealSecretValueAction(
   projectId: string,
-  itemId: string
+  itemId: string,
+  purpose: 'reveal' | 'copy'
 ): Promise<SecretFormState> {
-  await requirePermission('secrets:read');
-  const accessUser = await loadSecretAccessUser();
-  if (!accessUser) return { success: false, message: 'Felhasználó nem található.' };
-
-  const project = await loadProjectForAccess(projectId);
-  if (!project) return { success: false, message: 'Projekt nem található.' };
-  if (!canReadSecretProject(accessUser, project)) {
-    return { success: false, message: 'Nincs jogosultság.' };
-  }
-
-  const item = project.secrets.find((s) => s._id.toString() === itemId);
-  if (!item) return { success: false, message: 'Titok nem található.' };
-
-  try {
-    const value = decryptSecret(item.value);
-    return { success: true, value };
-  } catch {
-    return { success: false, message: 'Visszafejtés sikertelen.' };
-  }
+  return withViewer('secrets:read', async (viewer) => ({
+    success: true,
+    value: await reveal(viewer, projectId, itemId, purpose === 'copy' ? 'copy' : 'reveal'),
+  }));
 }
 
 export async function updateSecretProjectAccessAction(
@@ -305,49 +166,22 @@ export async function updateSecretProjectAccessAction(
   _prev: SecretFormState,
   formData: FormData
 ): Promise<SecretFormState> {
-  await requirePermission('secrets:read');
-  const accessUser = await loadSecretAccessUser();
-  if (!accessUser) return { success: false, message: 'Felhasználó nem található.' };
-
-  const project = await loadProjectForAccess(projectId);
-  if (!project) return { success: false, message: 'Projekt nem található.' };
-  if (!canManageSecretProjectAccess(accessUser, project)) {
-    return { success: false, message: 'Nincs jogosultság a megosztás kezeléséhez.' };
-  }
-
-  const parsed = secretProjectAccessSchema.safeParse({
-    allowedRoleIds: formData.getAll('allowedRoleIds').map(String),
-    allowedUserIds: formData.getAll('allowedUserIds').map(String),
+  return withViewer('secrets:read', async (viewer) => {
+    const list = (name: string) => formData.getAll(name).map(String);
+    const parsed = secretProjectAccessSchema.safeParse({
+      allowedRoleIds: list('allowedRoleIds'),
+      allowedUserIds: list('allowedUserIds'),
+      readOnlyRoleIds: list('readOnlyRoleIds'),
+      readOnlyUserIds: list('readOnlyUserIds'),
+    });
+    if (!parsed.success) {
+      return { success: false, fieldErrors: zodToFieldErrors(parsed.error.issues) };
+    }
+    await setSharing(viewer, projectId, parsed.data);
+    revalidatePath(`/secrets/${projectId}`);
+    revalidatePath('/secrets');
+    return { success: true, message: 'Megosztás mentve.' };
   });
-
-  if (!parsed.success) {
-    return { success: false, fieldErrors: zodToFieldErrors(parsed.error.issues) };
-  }
-
-  const roleIds = parsed.data.allowedRoleIds;
-  const userIds = parsed.data.allowedUserIds;
-
-  if (roleIds.length > 0) {
-    const count = await Role.countDocuments({ _id: { $in: roleIds } }).exec();
-    if (count !== roleIds.length) {
-      return { success: false, message: 'Érvénytelen szerepkör azonosító.' };
-    }
-  }
-
-  if (userIds.length > 0) {
-    const count = await User.countDocuments({ _id: { $in: userIds } }).exec();
-    if (count !== userIds.length) {
-      return { success: false, message: 'Érvénytelen felhasználó azonosító.' };
-    }
-  }
-
-  project.allowedRoles = roleIds.map((id) => new mongoose.Types.ObjectId(id)) as never;
-  project.allowedUsers = userIds.map((id) => new mongoose.Types.ObjectId(id)) as never;
-  await project.save();
-
-  revalidatePath(`/secrets/${projectId}`);
-  revalidatePath('/secrets');
-  return { success: true, message: 'Megosztás mentve.' };
 }
 
 export async function searchUsersForSecretAccessAction(query: string) {

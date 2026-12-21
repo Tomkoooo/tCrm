@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAnyPermission, requirePermission } from '@crm/auth';
 import {
   deleteMediaById,
-  getMediaById,
+  getNyilvanosMediaById,
   mediaPreviewPath,
   MEDIA_READ_PERMISSION_KEYS,
 } from '@crm/media';
@@ -10,7 +10,8 @@ import {
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   await requireAnyPermission([...MEDIA_READ_PERMISSION_KEYS]);
   const { id } = await params;
-  const media = await getMediaById(id);
+  // Protected files are not part of the library.
+  const media = await getNyilvanosMediaById(id);
   if (!media) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
@@ -31,6 +32,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   await requirePermission('media:delete');
   const { id } = await params;
+  // A protected file belongs to its entity: it cannot be deleted from the library.
+  if (!(await getNyilvanosMediaById(id))) {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  }
   const result = await deleteMediaById(id);
   if (!result.ok) {
     return NextResponse.json({ error: result.message ?? 'Delete failed' }, { status: 400 });

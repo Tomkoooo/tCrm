@@ -2,7 +2,13 @@
 
 import { revalidatePath } from 'next/cache';
 import { requirePermission } from '@crm/auth';
-import { getBranding, updateBranding } from '@crm/db-core';
+import {
+  COMPANY_DATA_FIELDS,
+  getBranding,
+  getCompanyData,
+  updateBranding,
+  type CompanyData,
+} from '@crm/db-core';
 import { brandingUpdateSchema } from '@crm/admin/validation';
 import { THEME_ROLES, validateTheme, type ThemeColors } from '@crm/lib/theme';
 
@@ -15,13 +21,25 @@ export async function getBrandingForAdmin() {
   return getBranding();
 }
 
+export async function getCompanyDataForAdmin() {
+  await requirePermission('admin:access');
+  return getCompanyData();
+}
+
 export async function updateBrandingAction(
   _prev: BrandingFormState,
   formData: FormData
 ): Promise<BrandingFormState> {
   await requirePermission('admin:access');
 
+  const company: Record<string, string> = {};
+  for (const { key } of COMPANY_DATA_FIELDS) {
+    const value = formData.get(key);
+    if (typeof value === 'string') company[key] = value;
+  }
+
   const parsed = brandingUpdateSchema.safeParse({
+    ...company,
     appName: formData.get('appName'),
     companyName: formData.get('companyName'),
     loginTitle: formData.get('loginTitle'),
@@ -66,7 +84,11 @@ export async function updateBrandingAction(
   }
 
   const data = parsed.data;
+  const companyData: CompanyData = {};
+  for (const { key } of COMPANY_DATA_FIELDS) companyData[key] = data[key];
+
   await updateBranding({
+    ...companyData,
     ...(theme !== undefined && { theme }),
     appName: data.appName,
     companyName: data.companyName,

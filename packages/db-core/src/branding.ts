@@ -1,5 +1,6 @@
 import { connectDB } from './connection';
 import { Branding } from './models/Branding';
+import { COMPANY_DATA_FIELDS, type CompanyData } from './company-data';
 
 export type BrandingSettings = {
   appName: string;
@@ -56,15 +57,27 @@ export async function getBranding(): Promise<BrandingSettings> {
   }
 }
 
-export type UpdateBrandingInput = Partial<
-  Omit<BrandingSettings, 'faviconId' | 'logoId' | 'loginBackgroundId' | 'theme'> & {
-    /** `null` returns to the default colours. */
-    theme?: Record<string, string> | null;
-    faviconId?: string | null;
-    logoId?: string | null;
-    loginBackgroundId?: string | null;
+/** Server side only: see `./company-data`. */
+export async function getCompanyData(): Promise<CompanyData> {
+  await connectDB();
+  const doc = await Branding.findOne().lean().exec();
+  const data: CompanyData = {};
+  for (const { key } of COMPANY_DATA_FIELDS) {
+    if (doc?.[key]) data[key] = doc[key];
   }
->;
+  return data;
+}
+
+export type UpdateBrandingInput = CompanyData &
+  Partial<
+    Omit<BrandingSettings, 'faviconId' | 'logoId' | 'loginBackgroundId' | 'theme'> & {
+      /** `null` returns to the default colours. */
+      theme?: Record<string, string> | null;
+      faviconId?: string | null;
+      logoId?: string | null;
+      loginBackgroundId?: string | null;
+    }
+  >;
 
 export async function updateBranding(data: UpdateBrandingInput): Promise<BrandingSettings> {
   await connectDB();
@@ -81,6 +94,9 @@ export async function updateBranding(data: UpdateBrandingInput): Promise<Brandin
     update.loginBackgroundId = data.loginBackgroundId ?? null;
 
   if (data.theme !== undefined) update.theme = data.theme;
+  for (const { key } of COMPANY_DATA_FIELDS) {
+    if (data[key] !== undefined) update[key] = data[key];
+  }
 
   const doc = await Branding.findOneAndUpdate(
     {},

@@ -8,6 +8,8 @@ type SecretProjectAccessFields = {
   createdBy: { toString(): string } | string;
   allowedUsers: Array<{ toString(): string } | string>;
   allowedRoles: Array<{ toString(): string } | string>;
+  readOnlyUsers?: Array<{ toString(): string } | string>;
+  readOnlyRoles?: Array<{ toString(): string } | string>;
 };
 
 function hasPermission(user: SecretAccessUser, key: string): boolean {
@@ -36,13 +38,34 @@ export function canReadSecretProject(
   return false;
 }
 
+/**
+ * Write needs `secrets:write` and a grant that is not read-only. Grants add up: a read-only
+ * personal share does not take away what an editing role share gives.
+ */
 export function canWriteSecretProject(
   user: SecretAccessUser,
-  project: Pick<SecretProjectAccessFields, 'createdBy' | 'allowedUsers' | 'allowedRoles'>
+  project: Pick<
+    SecretProjectAccessFields,
+    'createdBy' | 'allowedUsers' | 'allowedRoles' | 'readOnlyUsers' | 'readOnlyRoles'
+  >
 ): boolean {
   if (!hasPermission(user, 'secrets:write')) return false;
-  if (canManageAllSecrets(user)) return true;
-  return canReadSecretProject(user, project);
+  if (!canReadSecretProject(user, project)) return canManageAllSecrets(user);
+  if (canManageAllSecrets(user) || project.createdBy.toString() === user.id) return true;
+
+  const editing = (
+    allowed: SecretProjectAccessFields['allowedUsers'],
+    readOnly: SecretProjectAccessFields['allowedUsers'] | undefined,
+    mine: (id: string) => boolean
+  ) => {
+    const blocked = new Set((readOnly ?? []).map(String));
+    return allowed.some((id) => mine(id.toString()) && !blocked.has(id.toString()));
+  };
+
+  return (
+    editing(project.allowedUsers, project.readOnlyUsers, (id) => id === user.id) ||
+    editing(project.allowedRoles, project.readOnlyRoles, (id) => user.roleIds.includes(id))
+  );
 }
 
 export function canDeleteSecretProject(

@@ -15,9 +15,16 @@ export {
 } from './users';
 export {
   getBranding,
+  getCompanyData,
   updateBranding,
   brandingMediaUrl,
   DEFAULT_BRANDING,
   type BrandingSettings,
   type UpdateBrandingInput,
 } from './branding';
+export {
+  COMPANY_DATA_FIELDS,
+  dokumentumCegnev,
+  type CompanyData,
+  type CompanyDataKey,
+} from './company-data';

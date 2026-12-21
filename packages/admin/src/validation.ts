@@ -65,12 +65,27 @@ const optionalObjectId = z
   })
   .transform((v) => (v === '' ? null : v));
 
+/** Optional company-data text; absent leaves the stored value, empty clears it. */
+const companyField = (max: number) => z.string().trim().max(max).optional();
+
 export const brandingUpdateSchema = z.object({
   appName: z.string().min(1, 'App name is required').max(80),
   companyName: z.string().min(1, 'Company name is required').max(120),
   loginTitle: z.string().min(1, 'Login title is required').max(120),
   loginSubtitle: z.string().min(1, 'Login subtitle is required').max(200),
   footerText: z.string().max(300).optional().default(''),
+  cegNev: companyField(160),
+  cegCim: companyField(200),
+  cegAdoszam: companyField(40),
+  cegCegjegyzekszam: companyField(40),
+  cegTelefon: companyField(60),
+  cegEmail: companyField(160).refine(
+    (v) => !v || z.email().safeParse(v).success,
+    'Érvénytelen e-mail cím'
+  ),
+  cegWeboldal: companyField(160),
+  cegBankszamla: companyField(80),
+  cegIban: companyField(60),
   faviconId: optionalObjectId,
   logoId: optionalObjectId,
   loginBackgroundId: optionalObjectId,

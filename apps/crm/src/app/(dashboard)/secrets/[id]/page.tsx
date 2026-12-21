@@ -1,17 +1,11 @@
 import { notFound } from 'next/navigation';
-import mongoose from 'mongoose';
-import { requirePermission } from '@crm/auth';
-import { connectDB, Role, SecretProject, User } from '@crm/db-core';
-import {
-  canDeleteSecretProject,
-  canManageSecretProjectAccess,
-  canReadSecretProject,
-  canWriteSecretProject,
-  toSecretAccessUser,
-} from '@crm/lib';
+import { Role, User } from '@crm/db-core';
+import { getProject, listAccessLog } from '@crm/secrets';
 import { Container, Button, ListBackLink } from '@crm/ui';
+import { requireSecretViewer } from '@/lib/secrets-viewer';
 import { SecretItemsPanel } from '../_components/secret-items-panel';
 import { SecretAccessDialog } from '../_components/secret-access-dialog';
+import { SecretAccessLogTable } from '../_components/secret-access-log';
 import { EditSecretProjectButton } from '../_components/edit-secret-project-button';
 import { DeleteSecretProjectButton } from '../_components/delete-secret-project-button';
 
@@ -20,37 +14,22 @@ export default async function SecretProjectDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const sessionUser = await requirePermission('secrets:read');
-  if (!sessionUser) return notFound();
+  const viewer = await requireSecretViewer('secrets:read');
+  if (!viewer) return notFound();
   const { id } = await params;
 
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    return notFound();
-  }
+  const project = await getProject(viewer, id);
+  if (!project) return notFound();
 
-  await connectDB();
-  const dbUser = await User.findById(sessionUser.id).select('roleIds').lean().exec();
-  if (!dbUser) return notFound();
-
-  const accessUser = toSecretAccessUser(sessionUser, dbUser.roleIds ?? []);
-  const project = await SecretProject.findById(id).exec();
-  if (!project || !canReadSecretProject(accessUser, project)) {
-    return notFound();
-  }
-
-  const canWrite = canWriteSecretProject(accessUser, project);
-  const canDelete = canDeleteSecretProject(accessUser, project);
-  const canManageAccess = canManageSecretProjectAccess(accessUser, project);
-
-  const items = project.secrets.map((s) => ({
-    id: s._id.toString(),
-    key: s.key,
-    valueFormat: s.valueFormat,
-    description: s.description,
-  }));
-
-  const initialUserIds = (project.allowedUsers ?? []).map((uid) => uid.toString());
-  const initialRoleIds = (project.allowedRoles ?? []).map((rid) => rid.toString());
+  const {
+    items,
+    canWrite,
+    canDelete,
+    canManageAccess,
+    allowedUserIds: initialUserIds,
+    allowedRoleIds: initialRoleIds,
+  } = project;
+  const accessLog = canManageAccess ? await listAccessLog(viewer, id) : [];
 
   const [roles, sharedUsers] = canManageAccess
     ? await Promise.all([
@@ -85,6 +64,8 @@ export default async function SecretProjectDetailPage({
               }))}
               initialRoleIds={initialRoleIds}
               initialUserIds={initialUserIds}
+              initialReadOnlyRoleIds={project.readOnlyRoleIds}
+              initialReadOnlyUserIds={project.readOnlyUserIds}
             />
           )}
           {canWrite && (
@@ -102,6 +83,8 @@ export default async function SecretProjectDetailPage({
       </div>
 
       <SecretItemsPanel projectId={id} items={items} canWrite={canWrite} />
+
+      {canManageAccess && <SecretAccessLogTable projectId={id} entries={accessLog} />}
     </Container>
   );
 }

@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import type { BrandingSettings } from '@crm/db-core';
+import { COMPANY_DATA_FIELDS, type CompanyData } from '@crm/db-core/company-data';
 import { Button, Input, Label, Textarea } from '@crm/ui';
 import { MediaSelector } from '@crm/media/components';
 import { mediaPreviewPath, type SelectedMedia } from '@crm/media/paths';
@@ -22,7 +23,13 @@ function mediaFromId(id: string | undefined, label: string): SelectedMedia[] {
   ];
 }
 
-export function BrandingManager({ initial }: { initial: BrandingSettings }) {
+export function BrandingManager({
+  initial,
+  company,
+}: {
+  initial: BrandingSettings;
+  company: CompanyData;
+}) {
   const router = useRouter();
   const [state, action, pending] = useActionState(updateBrandingAction, {
     success: false,
@@ -134,6 +141,32 @@ export function BrandingManager({ initial }: { initial: BrandingSettings }) {
         <div className="flex flex-col gap-2">
           <Label htmlFor="footerText">Lábléc szöveg</Label>
           <Textarea id="footerText" name="footerText" defaultValue={initial.footerText} rows={2} />
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <div>
+          <h2 className="text-base font-semibold">Cégadatok a dokumentumokhoz</h2>
+          <p className="text-muted-foreground text-sm">
+            A rendszer által készített dokumentumok fejlécébe kerülnek. Ha a jogi név üres, a „Cég /
+            alcím” szerepel a dokumentumon.
+          </p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {COMPANY_DATA_FIELDS.map((field) => (
+            <div key={field.key} className="flex flex-col gap-2">
+              <Label htmlFor={field.key}>{field.label}</Label>
+              <Input
+                id={field.key}
+                name={field.key}
+                defaultValue={company[field.key] ?? ''}
+                maxLength={field.max}
+              />
+              {state.success === false && state.fieldErrors?.[field.key] && (
+                <p className="text-destructive text-sm">{state.fieldErrors[field.key]![0]}</p>
+              )}
+            </div>
+          ))}
         </div>
       </section>
 

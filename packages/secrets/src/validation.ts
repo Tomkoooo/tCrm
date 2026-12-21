@@ -21,6 +21,8 @@ export const secretItemSchema = z.object({
 export const secretProjectAccessSchema = z.object({
   allowedRoleIds: z.array(objectIdString).default([]),
   allowedUserIds: z.array(objectIdString).default([]),
+  readOnlyRoleIds: z.array(objectIdString).default([]),
+  readOnlyUserIds: z.array(objectIdString).default([]),
 });
 
 export type SecretProjectInput = z.infer<typeof secretProjectSchema>;
