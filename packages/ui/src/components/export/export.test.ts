@@ -274,7 +274,8 @@ describe('screen export', () => {
   });
 });
 
-describe('buildXlsx', () => {
+// The first load of exceljs takes several seconds when other packages test in parallel.
+describe('buildXlsx', { timeout: 30_000 }, () => {
   it('writes a workbook with a header, notes and typed cells', async () => {
     const buf = await buildXlsx([
       {

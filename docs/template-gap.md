@@ -42,23 +42,23 @@ The repo's commitlint accepts `T-<n>: …` headers (up to 100 characters) since 
 
 | # | Missing | Ch. | Reference | Size | Status |
 |---|---------|-----|-----------|------|--------|
-| 3.1 | `--card-header` token, `<CardHeader band>`, `Panel`, `Section` (1.1.0) | 06 §3 | `rp:packages/ui/src/globals.css`, `components/card.tsx` | S | |
-| 3.2 | `SearchSelect` / `SearchMultiSelect`; 45 native `<select>` in 27 files (25 app, `media-library-panel`, `data-table-root`) (1.2.0) | 08 §5 | `rp:packages/ui/src/components/search-select.tsx` | L | |
-| 3.3 | `verify-native-select.mjs` guard in `scripts/`, `preflight` and CI (1.2.0) | 12 §2 | `tpl:templates/scripts/verify-native-select.mjs` | S | |
-| 3.4 | DataTable bulk actions: `bulkActions`, `onBulkSet`, `bulkEditable`, `runBulk` cap 200 (1.2.0). Only `inventory-table` has its own selection today | 07 §6 | `rp:packages/ui/src/components/data-table/bulk-actions.ts`, `apps/erp/src/lib/bulk.ts` | M | |
-| 3.5 | Whole-row click and keyboard opening, controls inside do not trigger it, `rowHref` may return `undefined` (1.2.0) | 07 §6 | `rp:…/data-table/row-click.ts` | M | |
-| 3.6 | Status tone tokens `success/warning/danger/info/note` (+ `-soft`, `-border`, `-foreground`); none exist in `globals.css` | 06 §4 | `rp:packages/ui/src/globals.css` | S | |
-| 3.7 | Table colour rules: `*_TONES` + `*_LABELS` per module, `badgeTones`, `rowIssues` and issue icon for dated lists (1.2.0) | 07 §9b | `rp:…/data-table/issue-icon.tsx`, `types.ts` | M | |
-| 3.8 | Raw palette classes (`text-red-500` and similar) in 26 files, replace with tokens | 06 §2 | — | M | |
-| 3.9 | Sidebar sub-menus (`children`, `isNavChildActive`), also in the header menu search (1.2.0) | 08 §9 | `rp:apps/erp/src/components/sidebar-nav-group.tsx`, `lib/navigation/active-nav.ts` | M | |
-| 3.10 | Root `app/loading.tsx` exists: remove it, add the guard test (1.8.1) | 08 | `sir:apps/erp/src/lib/gyoker-loading.test.ts` | S | |
-| 3.11 | DataTable export (Excel / print, all pages, `exportValue`, `exportTitle`) | 07 §9 | `rp:…/data-table/table-export.ts` | L | |
-| 3.12 | List memory (`list-memory.ts`, `ListBackLink`), column width resize | 07 §8 | `rp:…/data-table/list-memory.ts`, `list-back-link.tsx` | M | |
-| 3.13 | Accent- and word-order-independent search (`text-match.ts`), `formatDateCell` in Europe/Budapest, `select` filter variant | 07 §3, §8b | `rp:…/data-table/text-match.ts`, `format-cell.ts`, `select-filter.tsx` | M | |
-| 3.14 | Raw `<Table>` lists outside `DataTable`: `admin/warehouses/[id]`, `inventory/[sku]`, `hr/me` schedule, `logistics/movements/[id]`, `secret-items-panel`. Convert real lists; detail line tables may stay with a note | 07 | — | M | |
-| 3.15 | Native `confirm()` (7 places): own confirm `Dialog` | 10 §8 | — | S | |
-| 3.16 | Screen export button in the header (`ElementExportMenu`), `@media print` rules | 06 §9, 08 §8 | `rp:packages/ui/src/components/export/`, `globals.css` | M | |
-| 3.17 | Theme engine: admin-editable brand colours (`Branding.theme`, `@erp/core/theme`, live preview) | 06 §8 | `sir:packages/core/src/theme.ts`, `…/admin/branding/_components/theme-editor.tsx` | M | |
+| 3.1 | `--card-header` token, `<CardHeader band>`, `Panel`, `Section` (1.1.0) | 06 §3 | `rp:packages/ui/src/globals.css`, `components/card.tsx` | S | done |
+| 3.2 | `SearchSelect` / `SearchMultiSelect`; 45 native `<select>` in 27 files (25 app, `media-library-panel`, `data-table-root`) (1.2.0) | 08 §5 | `rp:packages/ui/src/components/search-select.tsx` | L | done: also the selects inside the DataTable |
+| 3.3 | `verify-native-select.mjs` guard in `scripts/`, `preflight` and CI (1.2.0) | 12 §2 | `tpl:templates/scripts/verify-native-select.mjs` | S | done: scans `apps/crm/src` and every `packages/*/src` |
+| 3.4 | DataTable bulk actions: `bulkActions`, `onBulkSet`, `bulkEditable`, `runBulk` cap 200 (1.2.0). Only `inventory-table` has its own selection today | 07 §6 | `rp:packages/ui/src/components/data-table/bulk-actions.ts`, `apps/erp/src/lib/bulk.ts` | M | done: movements, reservations, jobs; `onBulkSet` is available, no list needs it yet |
+| 3.5 | Whole-row click and keyboard opening, controls inside do not trigger it, `rowHref` may return `undefined` (1.2.0) | 07 §6 | `rp:…/data-table/row-click.ts` | M | done |
+| 3.6 | Status tone tokens `success/warning/danger/info/note` (+ `-soft`, `-border`, `-foreground`); none exist in `globals.css` | 06 §4 | `rp:packages/ui/src/globals.css` | S | done |
+| 3.7 | Table colour rules: `*_TONES` + `*_LABELS` per module, `badgeTones`, `rowIssues` and issue icon for dated lists (1.2.0) | 07 §9b | `rp:…/data-table/issue-icon.tsx`, `types.ts` | M | done: `apps/crm/src/lib/table/`; row issues on invitations and vehicles (vehicle due dates are now columns) |
+| 3.8 | Raw palette classes (`text-red-500` and similar) in 26 files, replace with tokens | 06 §2 | — | M | done |
+| 3.9 | Sidebar sub-menus (`children`, `isNavChildActive`), also in the header menu search (1.2.0) | 08 §9 | `rp:apps/erp/src/components/sidebar-nav-group.tsx`, `lib/navigation/active-nav.ts` | M | done: `children` supported, no menu item uses it yet; skipped the header menu search part, tCrm has no menu search |
+| 3.10 | Root `app/loading.tsx` exists: remove it, add the guard test (1.8.1) | 08 | `sir:apps/erp/src/lib/gyoker-loading.test.ts` | S | done |
+| 3.11 | DataTable export (Excel / print, all pages, `exportValue`, `exportTitle`) | 07 §9 | `rp:…/data-table/table-export.ts` | L | done |
+| 3.12 | List memory (`list-memory.ts`, `ListBackLink`), column width resize | 07 §8 | `rp:…/data-table/list-memory.ts`, `list-back-link.tsx` | M | done |
+| 3.13 | Accent- and word-order-independent search (`text-match.ts`), `formatDateCell` in Europe/Budapest, `select` filter variant | 07 §3, §8b | `rp:…/data-table/text-match.ts`, `format-cell.ts`, `select-filter.tsx` | M | done: in the kit, no column uses the `select` filter variant yet |
+| 3.14 | Raw `<Table>` lists outside `DataTable`: `admin/warehouses/[id]`, `inventory/[sku]`, `hr/me` schedule, `logistics/movements/[id]`, `secret-items-panel`. Convert real lists; detail line tables may stay with a note | 07 | — | M | skipped: all are detail line tables of one record (the schedule has per-row actions), they stay as `Table` |
+| 3.15 | Native `confirm()` (7 places): own confirm `Dialog` | 10 §8 | — | S | done: `useConfirm` in `@crm/ui` |
+| 3.16 | Screen export button in the header (`ElementExportMenu`), `@media print` rules | 06 §9, 08 §8 | `rp:packages/ui/src/components/export/`, `globals.css` | M | done |
+| 3.17 | Theme engine: admin-editable brand colours (`Branding.theme`, `@erp/core/theme`, live preview) | 06 §8 | `sir:packages/core/src/theme.ts`, `…/admin/branding/_components/theme-editor.tsx` | M | done: engine in `@crm/lib/theme` (move to `@crm/core` with 6.1 if wanted); colours apply only after a theme is saved |
 
 ## T-4 — RBAC and auth (chapters 04, 05; changelog 1.2.0 RolePreview, 1.8.1 sync)
 

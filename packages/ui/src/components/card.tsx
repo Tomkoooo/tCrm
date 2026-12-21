@@ -30,7 +30,7 @@ function CardHeader({
       data-band={band || undefined}
       className={cn(
         '@container/card-header has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6 grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 px-6',
-        band && 'bg-card-header rounded-t-xl border-b py-4',
+        band && 'bg-card-header [.border-b]:pb-4 grid-rows-none rounded-t-xl border-b py-4',
         className
       )}
       {...props}
