@@ -13,6 +13,8 @@ export type SendTemplatedEmailOptions = {
   /** Person whose action triggered the mail — used as Reply-To. */
   actorEmail?: string;
   actorUserId?: Types.ObjectId | string;
+  /** Send only to `to`: a personal mail must not be copied to the template's extra recipients. */
+  skipTemplateRecipients?: boolean;
 };
 
 export type SendTemplatedEmailResult = {
@@ -69,7 +71,9 @@ export async function sendTemplatedEmail(
   }
 
   const primary = Array.isArray(options.to) ? options.to : [options.to];
-  const extra = await resolveTemplateRecipientEmails(template);
+  const extra = options.skipTemplateRecipients
+    ? []
+    : await resolveTemplateRecipientEmails(template);
   const recipients = mergeRecipientEmails(primary, extra);
 
   if (recipients.length === 0) {

@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@crm/auth": "workspace:*",
+    "@crm/core": "workspace:*",
     "@crm/db-core": "workspace:*",
     "@crm/lib": "workspace:*",
     "@crm/mail": "workspace:*",

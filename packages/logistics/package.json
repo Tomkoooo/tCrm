@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@crm/core": "workspace:*",
     "@crm/db-core": "workspace:*",
     "@crm/hr": "workspace:*",
     "@crm/inventory": "workspace:*",
@@ -24,9 +25,11 @@
   },
   "devDependencies": {
     "@crm/eslint-config": "workspace:*",
+    "@crm/test-utils": "workspace:*",
     "@crm/tsconfig": "workspace:*",
     "@types/node": "^20",
     "eslint": "^9.17.0",
+    "mongodb-memory-server": "^11.2.0",
     "typescript": "^5.7.2",
     "vitest": "^4.0.18"
   }

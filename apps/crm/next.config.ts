@@ -18,9 +18,12 @@ const nextConfig: NextConfig = {
   transpilePackages: [
     '@crm/admin',
     '@crm/auth',
+    '@crm/core',
     '@crm/db-core',
+    '@crm/feladat',
     '@crm/hr',
     '@crm/inventory',
+    '@crm/jelzes',
     '@crm/logistics',
     '@crm/lib',
     '@crm/mail',
@@ -30,7 +33,7 @@ const nextConfig: NextConfig = {
     '@crm/ui',
   ],
   // pdfmake reads its bundled Roboto files from disk at runtime, which file tracing does not see.
-  serverExternalPackages: ['mongoose', 'mongodb', 'bcryptjs', 'xlsx', 'pdfmake'],
+  serverExternalPackages: ['mongoose', 'mongodb', 'bcryptjs', 'xlsx', 'pdfmake', 'web-push'],
   outputFileTracingIncludes: {
     '/**/*': ['../../node_modules/.pnpm/pdfmake@*/node_modules/pdfmake/fonts/**/*'],
   },

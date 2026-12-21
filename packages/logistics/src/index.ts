@@ -96,3 +96,5 @@ export {
   ensureLogisticsMailTemplatesSeeded,
   LOGISTICS_MAIL_TEMPLATES,
 } from './mail-templates';
+
+export { listMyLogisticsAssignments } from './assignments';

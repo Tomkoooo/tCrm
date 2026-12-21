@@ -30,6 +30,9 @@ import {
   ClockIcon,
   UserRoundIcon,
   KeyRoundIcon,
+  BellIcon,
+  ListTodoIcon,
+  TagsIcon,
 } from 'lucide-react';
 import {
   SUPPLIER_READ_PERMISSION_KEYS,
@@ -67,6 +70,7 @@ import {
 import { useAuth } from '@crm/auth/client';
 import { useBranding } from '@/components/branding-provider';
 import { SidebarNavGroup, type SidebarNavItem } from '@/components/sidebar-nav-group';
+import type { FeladatJelzes } from '@/lib/teendo';
 
 type SidebarUser = {
   id: string;
@@ -82,30 +86,63 @@ export function MenuItem({
   label,
   onClick,
   tourId,
+  badge,
 }: {
   href: string;
   icon: React.ReactNode;
   label: string;
   onClick?: () => void;
   tourId?: string;
+  /** A coloured count on the right (e.g. open tasks); hidden at 0. */
+  badge?: { count: number; className: string; title?: string };
 }) {
   return (
     <SidebarMenuItem data-tour={tourId}>
       <Link
         href={href}
         onClick={onClick}
+        title={badge && badge.count > 0 ? badge.title : undefined}
         className={cn(
           'bg-muted flex flex-row items-center gap-2 rounded-md px-2 py-1.5 transition-all duration-300 hover:tracking-wider md:py-1'
         )}
       >
         {icon}
-        {label}
+        <span className="flex-1">{label}</span>
+        {badge && badge.count > 0 && (
+          <span
+            className={cn(
+              'min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold tabular-nums leading-5',
+              badge.className
+            )}
+          >
+            {badge.count > 99 ? '99+' : badge.count}
+          </span>
+        )}
       </Link>
     </SidebarMenuItem>
   );
 }
 
-export function AppSidebar({ serverUser }: { serverUser?: SidebarUser }) {
+/**
+ * Status tones: danger when something is overdue, note when a colleague's task waits for
+ * acceptance, else info.
+ */
+function feladatSzin(j: FeladatJelzes): string {
+  if (j.lejart > 0) return 'bg-danger text-danger-foreground';
+  if (j.uj > 0) return 'bg-note text-note-foreground';
+  return 'bg-info text-info-foreground';
+}
+
+export function AppSidebar({
+  serverUser,
+  feladatJelzes = { db: 0, lejart: 0, uj: 0 },
+  jelzesOlvasatlan = 0,
+}: {
+  serverUser?: SidebarUser;
+  /** Open items waiting on the user — the coloured count on "Feladatok". */
+  feladatJelzes?: FeladatJelzes;
+  jelzesOlvasatlan?: number;
+}) {
   const { user: clientUser, isLoading } = useAuth();
   const user = serverUser ?? clientUser ?? null;
   const hasEmployeeProfile = Boolean(serverUser?.hasEmployeeProfile);
@@ -290,6 +327,11 @@ export function AppSidebar({ serverUser }: { serverUser?: SidebarUser }) {
       });
     }
     items.push({
+      href: '/admin/feladat-kategoriak',
+      icon: <TagsIcon className="h-4 w-4" />,
+      label: 'Feladat kategóriák',
+    });
+    items.push({
       href: '/admin/branding',
       icon: <PaletteIcon className="h-4 w-4" />,
       label: 'Arculat',
@@ -323,6 +365,36 @@ export function AppSidebar({ serverUser }: { serverUser?: SidebarUser }) {
                 label="Vezérlőpult"
                 onClick={linkClick}
                 tourId="dashboard"
+              />
+              <MenuItem
+                href="/feladatok"
+                icon={<ListTodoIcon className="h-4 w-4" />}
+                label="Feladatok"
+                onClick={linkClick}
+                tourId="feladatok"
+                badge={{
+                  count: feladatJelzes.db,
+                  className: feladatSzin(feladatJelzes),
+                  title: [
+                    `${feladatJelzes.db} nyitott teendő`,
+                    feladatJelzes.lejart ? `${feladatJelzes.lejart} lejárt` : '',
+                    feladatJelzes.uj ? `${feladatJelzes.uj} új, elfogadásra vár` : '',
+                  ]
+                    .filter(Boolean)
+                    .join(', '),
+                }}
+              />
+              <MenuItem
+                href="/jelzesek"
+                icon={<BellIcon className="h-4 w-4" />}
+                label="Értesítések"
+                onClick={linkClick}
+                tourId="jelzesek-menu"
+                badge={{
+                  count: jelzesOlvasatlan,
+                  className: 'bg-danger text-danger-foreground',
+                  title: `${jelzesOlvasatlan} olvasatlan jelzés`,
+                }}
               />
               <MenuItem
                 href="/help"

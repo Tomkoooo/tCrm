@@ -10,6 +10,8 @@ import { mediaPermissions } from '@crm/media';
 import { inventoryPermissions } from '@crm/inventory/permissions';
 import { logisticsPermissions } from '@crm/logistics/permissions';
 import { hrPermissions } from '@crm/hr/permissions';
+import { feladatPermissions } from '@crm/feladat/permissions';
+import { jelzesPermissions } from '@crm/jelzes';
 
 [
   enginePermissions,
@@ -18,6 +20,8 @@ import { hrPermissions } from '@crm/hr/permissions';
   logisticsPermissions,
   hrPermissions,
   secretsPermissions,
+  feladatPermissions,
+  jelzesPermissions,
 ].forEach(registerPermissionModule);
 
 export { ensurePermissionsSyncedOnce as ensureRbacBootstrapped };

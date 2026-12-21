@@ -19,7 +19,7 @@ A tCrm belső üzemeltetői rendszer. Ez az útmutató lépésről lépésre seg
 2. Jelentkezz be a szervezeti e-mail címeddel és jelszavaddal a bejelentkezési oldalon.
 3. A **Vezérlőpult** (`/`) mutatja a számodra elérhető gyors műveleteket — csak azok jelennek meg, amelyekhez jogosultságod van.
 4. A bal oldali menü csoportokban található:
-   - **Általános** — Vezérlőpult, Súgó, Saját feladataim (ha van dolgozó profilod)
+   - **Általános** — Vezérlőpult, Feladatok, Értesítések, Súgó, Saját feladataim (ha van dolgozó profilod)
    - **Készletkezelés** — termékek, összeszerelések, kategóriák, beszállítók (jogosultság függvényében)
    - **Logisztika** — készletmozgások, foglalások, szállítások, járműflotta
    - **HR** — dolgozók, naptár, beosztások, szabadság, órák (jogosultság függvényében)
@@ -34,6 +34,8 @@ A menüpontok **jogosultságtól függenek**, kivéve a **Saját feladataim** so
 
 | Terület | Fő feladat |
 |---------|------------|
+| Feladatok | Feladat kiadása kollégáknak, csoportos feladatok, folyamatok; minden rád váró teendő egy listában |
+| Értesítések | Jelzések, körüzenet, asztali és e-mail értesítések |
 | Fiók | Saját adatok, jelszó, jogosultságok; [Saját feladataim](/help/sajat-feladataim) |
 | Készlet | Termékek, gyors felvétel, leltár, összeszerelések, kategóriák, beszállítók, Excel import, raktári készlet |
 | Logisztika | Készletmozgások, foglalások, esemény szállítások, járműflotta |
@@ -49,6 +51,8 @@ A menüpontok **jogosultságtól függenek**, kivéve a **Saját feladataim** so
 
 - [Fiókod és jogosultságaid](/help/fiok)
 - [Saját feladataim](/help/sajat-feladataim)
+- [Feladatok](/help/feladatok)
+- [Értesítési központ](/help/jelzesek)
 - [Felhasználók kezelése](/help/admin-felhasznalok)
 - [Szerepkörök és jogosultságok](/help/admin-szerepkorok)
 
@@ -56,4 +60,4 @@ A menüpontok **jogosultságtól függenek**, kivéve a **Saját feladataim** so
 - [Logisztika áttekintés](/help/logisztika-attekintes)
 - [HR áttekintés](/help/hr-attekintes)
 
-*Utolsó frissítés: 2026-08*
+*Utolsó frissítés: 2026-12*

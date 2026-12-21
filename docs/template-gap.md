@@ -99,17 +99,17 @@ Nothing of chapter 09 exists here.
 
 | # | Missing | Ch. | Reference | Size | Status |
 |---|---------|-----|-----------|------|--------|
-| 6.1 | `@crm/core`: step vocabulary, domain events, shared DTOs (`TaskRef`) | 02 §4, 09 §3 | `rp:packages/core/src/` | M | |
-| 6.2 | `@crm/feladat`: tasks, groups, forwarding, linked tasks, free flows, categories | 09 §1–3 | `rp:packages/feladat/src/` | L | |
-| 6.3 | Task chat with mentions and read receipts | 09 §4 | `rp:packages/feladat/src/api-uzenet.ts`, `uzenet.ts` | M | |
-| 6.4 | Refusing a closed task, chat stays writable on `lezarva` (1.3.0) | 09 §1, §4 | `rp:packages/feladat/src/api.ts` | S | |
-| 6.5 | Participant `ertesul` + `kapcsolodas`, `tobbiekVisszavonva` (1.4.0) | 09 §2, §4 | `rp:packages/feladat/src/api-uzenet.ts` | M | |
-| 6.6 | Group linked task `felelosIds`, `kiveveFelelosId` (1.5.0) | 09 §2 | `rp:packages/feladat/src/api.ts` | S | |
-| 6.7 | `@crm/jelzes`: bell, unread count, broadcast | 09 §6 | `rp:packages/jelzes/src/` | M | |
-| 6.8 | Web push (VAPID, subscriptions, service worker push handler), e-mail opt-in and its templates | 09 §6 | `rp:apps/erp/src/lib/{push,push-kulcs,jelzes,ertesites-email}.ts` | M | |
-| 6.9 | Teendőim feed with `listMyAssignments` for HR and logistics | 09 §5 | `rp:apps/erp/src/lib/teendo-feed.ts`, `teendo.ts` | M | |
-| 6.10 | Wiring: `core-bootstrap`, `feladat-kapcsolat`, `kapcsolat-allapot`, permissions, sidebar counters, Dockerfile and `transpilePackages` entries, help articles, tests | 09 §7, 14 | `rp:apps/erp/src/lib/` | M | |
-| 6.11 | Scheduled job (1.9.0), **only** if something here must notify without a page load; otherwise record as skipped | 15 §9 | `sir:apps/erp/src/app/api/cron/penzugy/route.ts` | S | |
+| 6.1 | `@crm/core`: step vocabulary, domain events, shared DTOs (`TaskRef`) | 02 §4, 09 §3 | `rp:packages/core/src/` | M | done: `@crm/core` (step vocabulary, domain events, `TaskRef`); the theme engine stays in `@crm/lib` |
+| 6.2 | `@crm/feladat`: tasks, groups, forwarding, linked tasks, free flows, categories | 09 §1–3 | `rp:packages/feladat/src/` | L | done: `@crm/feladat`; view-all key is `feladat:read`; default categories are tCrm’s; record references (T-48) have no UI, tCrm has no global search |
+| 6.3 | Task chat with mentions and read receipts | 09 §4 | `rp:packages/feladat/src/api-uzenet.ts`, `uzenet.ts` | M | done |
+| 6.4 | Refusing a closed task, chat stays writable on `lezarva` (1.3.0) | 09 §1, §4 | `rp:packages/feladat/src/api.ts` | S | done |
+| 6.5 | Participant `ertesul` + `kapcsolodas`, `tobbiekVisszavonva` (1.4.0) | 09 §2, §4 | `rp:packages/feladat/src/api-uzenet.ts` | M | done |
+| 6.6 | Group linked task `felelosIds`, `kiveveFelelosId` (1.5.0) | 09 §2 | `rp:packages/feladat/src/api.ts` | S | done: in the engine and its tests; no tCrm module step uses it yet |
+| 6.7 | `@crm/jelzes`: bell, unread count, broadcast | 09 §6 | `rp:packages/jelzes/src/` | M | done: `@crm/jelzes` |
+| 6.8 | Web push (VAPID, subscriptions, service worker push handler), e-mail opt-in and its templates | 09 §6 | `rp:apps/erp/src/lib/{push,push-kulcs,jelzes,ertesites-email}.ts` | M | done: VAPID key from env or generated into the DB, three e-mail templates seeded at start |
+| 6.9 | Teendőim feed with `listMyAssignments` for HR and logistics | 09 §5 | `rp:apps/erp/src/lib/teendo-feed.ts`, `teendo.ts` | M | done: leave and schedule-change requests for those who decide them, open logistics jobs for the assigned employee |
+| 6.10 | Wiring: `core-bootstrap`, `feladat-kapcsolat`, `kapcsolat-allapot`, permissions, sidebar counters, Dockerfile and `transpilePackages` entries, help articles, tests | 09 §7, 14 | `rp:apps/erp/src/lib/` | M | done: only Feladat-folyamat is wired into `feladat-kapcsolat`; turning tCrm module steps into linked tasks is a product decision |
+| 6.11 | Scheduled job (1.9.0), **only** if something here must notify without a page load; otherwise record as skipped | 15 §9 | `sir:apps/erp/src/app/api/cron/penzugy/route.ts` | S | skipped: nothing here has to notify without a page load, every notification follows a user action |
 
 ## T-7 — Architecture, quality gates, docs, ops (chapters 01–03, 12–17, `templates/`)
 

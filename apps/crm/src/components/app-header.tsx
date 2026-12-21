@@ -15,6 +15,7 @@ import { useBranding } from '@/components/branding-provider';
 import { SidebarTrigger } from '@crm/ui';
 import { Container } from '@crm/ui';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { JelzesCsengo } from '@/components/jelzes/jelzes-csengo';
 
 export function translateSegment(segment: string): string {
   const map: Record<string, string> = {
@@ -60,11 +61,18 @@ export function translateSegment(segment: string): string {
     my: 'Saját beosztás',
     branding: 'Arculat',
     help: 'Súgó',
+    feladatok: 'Feladatok',
+    folyamat: 'Folyamat',
+    uj: 'Új',
+    jelzesek: 'Értesítési központ',
+    beallitasok: 'Beállítások',
+    kuldes: 'Körüzenet',
+    'feladat-kategoriak': 'Feladat kategóriák',
   };
   return map[segment] ?? segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' ');
 }
 
-export default function AppHeader() {
+export default function AppHeader({ jelzesOlvasatlan = 0 }: { jelzesOlvasatlan?: number }) {
   const pathname = usePathname();
   const pathnameSegments = pathname.split('/').filter((segment) => segment !== '');
   const ref = useRef<HTMLDivElement>(null);
@@ -114,6 +122,7 @@ export default function AppHeader() {
             </BreadcrumbList>
           </Breadcrumb>
           <ElementExportMenu getRoot={exportRoot} companyName={branding.companyName} />
+          <JelzesCsengo olvasatlan={jelzesOlvasatlan} />
           <ThemeToggle />
         </div>
         <hr className="mt-4" />

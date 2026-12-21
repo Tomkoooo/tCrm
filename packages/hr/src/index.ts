@@ -173,3 +173,5 @@ export {
   type LeaveImportMatchedRow,
   type LeaveImportCommitResult,
 } from './leave-import';
+
+export { listMyHrAssignments } from './assignments';

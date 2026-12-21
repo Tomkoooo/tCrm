@@ -10,10 +10,13 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/crm/package.json ./apps/crm/
 COPY packages/admin/package.json ./packages/admin/
 COPY packages/auth/package.json ./packages/auth/
+COPY packages/core/package.json ./packages/core/
 COPY packages/db-core/package.json ./packages/db-core/
 COPY packages/eslint-config/package.json ./packages/eslint-config/
+COPY packages/feladat/package.json ./packages/feladat/
 COPY packages/hr/package.json ./packages/hr/
 COPY packages/inventory/package.json ./packages/inventory/
+COPY packages/jelzes/package.json ./packages/jelzes/
 COPY packages/lib/package.json ./packages/lib/
 COPY packages/logistics/package.json ./packages/logistics/
 COPY packages/mail/package.json ./packages/mail/

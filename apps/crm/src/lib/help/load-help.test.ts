@@ -55,4 +55,17 @@ describe('load-help integration', () => {
     expect(sections[0]?.name).toBe('Áttekintés');
     expect(sections.some((s) => s.name === 'HR')).toBe(true);
   });
+
+  it('shows the task and notification articles to everyone, the admin ones by key', () => {
+    const slugs = (keys: string[]) => getHelpArticlesForUser(keys).map((a) => a.slug);
+
+    expect(slugs([])).toEqual(
+      expect.arrayContaining(['feladatok', 'feladatok-adatlap', 'jelzesek', 'ertesitesek-email'])
+    );
+    expect(slugs([])).not.toContain('admin-jelzes-kuldes');
+    expect(slugs([])).not.toContain('admin-feladat-kategoriak');
+    expect(slugs(['jelzes:kuld', 'admin:access'])).toEqual(
+      expect.arrayContaining(['admin-jelzes-kuldes', 'admin-feladat-kategoriak'])
+    );
+  });
 });

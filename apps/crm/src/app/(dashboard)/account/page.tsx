@@ -1,6 +1,7 @@
+import Link from 'next/link';
 import { requireAuth, getEffectivePermissionKeys } from '@crm/auth';
 import { connectDB, Permission } from '@crm/db-core';
-import { Container } from '@crm/ui';
+import { Button, Container } from '@crm/ui';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@crm/ui';
 import { getOwnAccountData } from '@/lib/account-data';
 import { ProfileForm } from './_components/profile-form';
@@ -55,6 +56,21 @@ export default async function AccountPage() {
         </CardHeader>
         <CardContent>
           <PasswordForm />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader band>
+          <CardTitle>Értesítések</CardTitle>
+          <CardDescription>
+            Asztali és e-mail értesítés új feladatokról, feladatváltozásokról és jelzésekről — az
+            e-mail alapértelmezetten ki van kapcsolva.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button variant="outline" asChild>
+            <Link href="/jelzesek/beallitasok">Értesítési beállítások</Link>
+          </Button>
         </CardContent>
       </Card>
 

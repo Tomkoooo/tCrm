@@ -68,3 +68,9 @@ export {
   type SchedulePlanDayNote,
 } from './SchedulePlan';
 export { MagicLink, type IMagicLink, type MagicLinkPurpose } from './MagicLink';
+export {
+  PushSubscription,
+  PushConfig,
+  type IPushSubscription,
+  type IPushConfig,
+} from './PushSubscription';

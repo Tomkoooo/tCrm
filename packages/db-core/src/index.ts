@@ -5,6 +5,14 @@ export {
   runWithOptionalTransaction,
 } from './run-with-optional-transaction';
 export * from './models';
+export {
+  withStatusTracking,
+  appendStatusChange,
+  type StatusEntry,
+  type AssigneeRef,
+  type NoteEntry,
+  type StatusTrackingFields,
+} from './schema/status-tracking';
 export * from './repositories';
 export { hasAnyAdminUser } from './system';
 export {
